@@ -1,0 +1,15 @@
+# Python
+fastapi-ai-project/.venv/
+fastapi-ai-project/__pycache__/
+fastapi-ai-project/**/__pycache__/
+fastapi-ai-project/*.pyc
+fastapi-ai-project/services/chroma_db/
+fastapi-ai-project/.env
+
+# Node
+react-ai-project/node_modules/
+react-ai-project/dist/
+react-ai-project/.env
+
+# OS
+.DS_Store
