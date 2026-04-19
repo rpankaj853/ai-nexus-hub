@@ -1,0 +1,52 @@
+# 🔹 Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 🔹 Virtual environment
+.venv/
+env/
+venv/
+
+# 🔹 Environment variables (IMPORTANT)
+.env
+
+# 🔹 VS Code settings
+.vscode/
+
+# 🔹 Mac system files
+.DS_Store
+
+# 🔹 Logs
+*.log
+
+# 🔹 Database files (if using SQLite)
+*.db
+*.sqlite3
+
+# 🔹 Pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 🔹 Build / dist
+build/
+dist/
+*.egg-info/
+
+# 🔹 Migrations (optional - keep if needed)
+# migrations/
+
+# 🔹 Secrets (VERY IMPORTANT)
+*.pem
+*.key
+
+# 🔹 Node (if frontend inside same repo later)
+node_modules/
+
+# ChromaDB
+chroma_db/
+*.bin
+*.pkl
+*.parquet
+*.sql

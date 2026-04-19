@@ -1,0 +1,120 @@
+import type { ReactElement } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import LoginPage from "@/pages/LoginPage";
+import SignupPage from "@/pages/SignupPage";
+import HomePage from "@/pages/HomePage";
+import AboutPage from "@/pages/AboutPage";
+import QueryNestPage from "@/pages/QueryNestPage";
+import UpgradePage from "@/pages/UpgradePage";
+import PaymentSuccessPage from "@/pages/PaymentSuccessPage";
+import PaymentCancelPage from "@/pages/PaymentCancelPage";
+import SettingsPage from "@/pages/SettingsPage";
+import NotFoundPage from "@/pages/NotFoundPage";
+import PublicLayout from "@/components/common/PublicLayout";
+import { TOKEN_KEYS } from "@/common/apiService";
+import { ROUTES } from "@/routes/routes";
+
+type RouteGuardProps = {
+  children: ReactElement;
+};
+
+function PublicRoute({ children }: RouteGuardProps) {
+  return children;
+}
+
+export function PrivateRoute({ children }: RouteGuardProps) {
+  const isAuthenticated = !!localStorage.getItem(TOKEN_KEYS.access);
+
+  if (!isAuthenticated) {
+    return <Navigate to={ROUTES.login} replace />;
+  }
+
+  return children;
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to={ROUTES.login} replace />} />
+      <Route element={<PublicLayout />}>
+        <Route
+          path={ROUTES.home}
+          element={
+            <PrivateRoute>
+              <HomePage />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={ROUTES.about}
+          element={
+            <PrivateRoute>
+              <AboutPage />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={ROUTES.queryNest}
+          element={
+            <PrivateRoute>
+              <QueryNestPage />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={ROUTES.upgrade}
+          element={
+            <PrivateRoute>
+              <UpgradePage />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={ROUTES.settings}
+          element={
+            <PrivateRoute>
+              <SettingsPage />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={ROUTES.paymentSuccess}
+          element={
+            <PrivateRoute>
+              <PaymentSuccessPage />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={ROUTES.paymentCancel}
+          element={
+            <PrivateRoute>
+              <PaymentCancelPage />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path={ROUTES.login}
+          element={
+            <PublicRoute>
+              <LoginPage />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path={ROUTES.signup}
+          element={
+            <PublicRoute>
+              <SignupPage />
+            </PublicRoute>
+          }
+        />
+      </Route>
+      <Route element={<PublicLayout />}>
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export default AppRoutes;

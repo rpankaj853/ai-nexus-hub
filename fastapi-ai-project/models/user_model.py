@@ -1,0 +1,27 @@
+from datetime import datetime, date
+
+from sqlalchemy import Boolean, Column, Date, DateTime, Integer, String
+from database import Base
+
+PLAN_LIMITS = {
+    "free": 3,
+    "premium": 50,
+    "elite": 100,
+}
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, unique=True)
+    email = Column(String, unique=True, index=True)
+    password_hash = Column(String)
+    firstname = Column(String)
+    lastname = Column(String)
+    createdDate = Column(DateTime, default=datetime.utcnow)
+    isSuperAdmin = Column(Boolean, default=False)
+    plan = Column(String, default="free", nullable=False)
+    daily_query_count = Column(Integer, default=0, nullable=False)
+    last_query_date = Column(Date, nullable=True)
+    stripe_customer_id = Column(String, nullable=True)
