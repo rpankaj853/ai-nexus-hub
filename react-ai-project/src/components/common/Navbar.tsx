@@ -48,7 +48,7 @@ function Navbar({ profileOpen, setProfileOpen, user, onLogout, panelRef }: Navba
   return (
     <>
       {/* ── Mobile nav: relative (in document flow) ── */}
-      <div className="sm:hidden relative z-20" ref={panelRef}>
+      <div className="sm:hidden relative z-50" ref={panelRef}>
         <nav className="mx-4 mt-4 flex items-center justify-between rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-white shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl">
           <NavLink to={loggedIn ? ROUTES.home : ROUTES.login} className="flex items-center gap-2 text-lg font-semibold">
             <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10">
