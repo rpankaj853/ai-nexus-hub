@@ -11,5 +11,8 @@ react-ai-project/node_modules/
 react-ai-project/dist/
 react-ai-project/.env
 
+# Docker
+.env
+
 # OS
 .DS_Store

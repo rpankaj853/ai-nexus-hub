@@ -186,6 +186,9 @@ def check_and_increment_usage(db: Session, user: User):
     if not db_user:
         return False
 
+    if db_user.isSuperAdmin:
+        return True
+
     today = date.today()
     if db_user.last_query_date != today:
         db_user.daily_query_count = 0

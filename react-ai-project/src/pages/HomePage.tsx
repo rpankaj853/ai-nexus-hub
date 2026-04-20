@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { USER_KEY, type UserProfile } from "@/pages/LoginPage";
 import { ROUTES } from "@/routes/routes";
 
 interface Service {

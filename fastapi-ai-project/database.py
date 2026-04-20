@@ -1,9 +1,10 @@
+import os
 from pathlib import Path
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-DATABASE_URL = "postgresql://postgres:starpankaj@127.0.0.1:5432/nexusdb"
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://postgres:starpankaj@127.0.0.1:5432/nexusdb")
 
 engine = create_engine(DATABASE_URL)
 

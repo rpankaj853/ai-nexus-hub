@@ -16,7 +16,7 @@ export function hasEmptyField(fields: Record<string, string>): string | null {
   return null;
 }
 
-export function showToastError(ref: RefObject<Toast>, summary: string, detail: string) {
+export function showToastError(ref: RefObject<Toast | null>, summary: string, detail: string) {
   ref.current?.show({ severity: "error", summary, detail, life: 3500 });
 }
 
@@ -36,7 +36,7 @@ export interface SignupFormData {
 
 export function validateSignupForm(
   data: SignupFormData,
-  toastRef: RefObject<Toast>
+  toastRef: RefObject<Toast | null>
 ): boolean {
   const emptyField = hasEmptyField(data as unknown as Record<string, string>);
   if (emptyField) {

@@ -4,7 +4,6 @@ import { Toast } from "primereact/toast";
 import { apiService } from "@/common/apiService";
 import { showToastError, extractApiError } from "@/common/utils";
 import { USER_KEY, type UserProfile } from "@/pages/LoginPage";
-import { ROUTES } from "@/routes/routes";
 
 interface Plan {
   id: string;

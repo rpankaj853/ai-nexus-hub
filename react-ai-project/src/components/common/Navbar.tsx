@@ -32,7 +32,7 @@ interface NavbarProps {
   setProfileOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   user: UserProfile | null;
   onLogout: () => void;
-  panelRef: React.RefObject<HTMLDivElement>;
+  panelRef: React.RefObject<HTMLDivElement | null>;
 }
 
 function Navbar({ profileOpen, setProfileOpen, user, onLogout, panelRef }: NavbarProps) {
