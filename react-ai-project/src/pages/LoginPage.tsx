@@ -46,7 +46,7 @@ function LoginPage() {
 
     try {
       const data = await apiService.post<LoginResponse>({
-        endpoint: "http://127.0.0.1:8000/api/v1/users/login",
+        endpoint: "/api/v1/users/login",
         payload: form,
       });
 
@@ -54,7 +54,7 @@ function LoginPage() {
       localStorage.setItem(TOKEN_KEYS.refresh, data.refresh_token);
 
       const profile = await apiService.get<UserProfile>({
-        endpoint: "http://127.0.0.1:8000/api/v1/users/me",
+        endpoint: "/api/v1/users/me",
       });
       const { id, username, email, firstname, lastname, isSuperAdmin, plan } = profile;
       localStorage.setItem(USER_KEY, JSON.stringify({ id, username, email, firstname, lastname, isSuperAdmin, plan }));

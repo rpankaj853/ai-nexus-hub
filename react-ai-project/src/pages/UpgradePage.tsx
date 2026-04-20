@@ -79,7 +79,7 @@ function UpgradePage() {
     setLoadingPlan(planId);
     try {
       const data = await apiService.post<CheckoutResponse>({
-        endpoint: "http://127.0.0.1:8000/api/v1/billing/create-checkout-session",
+        endpoint: "/api/v1/billing/create-checkout-session",
         payload: { plan: planId },
       });
       window.location.href = data.url;

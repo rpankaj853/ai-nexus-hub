@@ -14,7 +14,7 @@ function PaymentSuccessPage() {
   // Re-fetch user profile so the stored plan is up to date
   useEffect(() => {
     apiService
-      .get<UserProfile>({ endpoint: "http://127.0.0.1:8000/api/v1/users/me" })
+      .get<UserProfile>({ endpoint: "/api/v1/users/me" })
       .then((profile) => {
         const { id, username, email, firstname, lastname, isSuperAdmin, plan } = profile;
         localStorage.setItem(USER_KEY, JSON.stringify({ id, username, email, firstname, lastname, isSuperAdmin, plan }));

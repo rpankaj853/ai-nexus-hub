@@ -32,7 +32,7 @@ export default function PublicLayout() {
 
   async function handleLogout() {
     try {
-      await apiService.post({ endpoint: "http://127.0.0.1:8000/api/v1/users/logout" });
+      await apiService.post({ endpoint: "/api/v1/users/logout" });
     } catch {
       // proceed with local cleanup even if API call fails
     }

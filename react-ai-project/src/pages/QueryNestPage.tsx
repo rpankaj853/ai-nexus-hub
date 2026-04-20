@@ -67,7 +67,7 @@ function QueryNestPage() {
 
     try {
       const token = localStorage.getItem(TOKEN_KEYS.access);
-      const res = await fetch("http://127.0.0.1:8000/api/v1/rag/ask", {
+      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL ?? ""}/api/v1/rag/ask`, {
         method: "POST",
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: formData,

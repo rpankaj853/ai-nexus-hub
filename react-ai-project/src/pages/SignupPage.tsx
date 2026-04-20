@@ -33,7 +33,7 @@ function SignupPage() {
     if (!validateSignupForm(form, toastRef)) return;
     try {
       await apiService.post({
-        endpoint: "http://127.0.0.1:8000/api/v1/users/signup",
+        endpoint: "/api/v1/users/signup",
         payload: form,
       });
       setForm({ username: "", firstname: "", lastname: "", email: "", password1: "", password2: "" });

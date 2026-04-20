@@ -52,7 +52,7 @@ function ChangePasswordSection() {
     setLoading(true);
     try {
       await apiService.put({
-        endpoint: "http://127.0.0.1:8000/api/v1/users/change-password",
+        endpoint: "/api/v1/users/change-password",
         payload: form,
       });
       toastRef.current?.show({ severity: "success", summary: "Success", detail: "Password updated successfully.", life: 3000 });
