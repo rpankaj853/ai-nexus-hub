@@ -139,6 +139,17 @@ function SignupPage() {
             onClick={handleSubmit}
             className="mx-auto h-[54px] min-w-[190px] rounded-full bg-white px-8 text-xl font-medium text-black shadow-[0_18px_50px_rgba(0,0,0,0.22)] transition hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-white/70 focus:ring-offset-2 focus:ring-offset-transparent"
           />
+
+          <p className="text-center text-sm text-white/50">
+            Already have an account?{" "}
+            <button
+              type="button"
+              onClick={() => navigate(ROUTES.login)}
+              className="text-white/80 underline underline-offset-2 transition hover:text-white"
+            >
+              Back to Login
+            </button>
+          </p>
         </div>
       </div>
     </>

@@ -140,6 +140,17 @@ function QueryNestPage() {
     <div className="relative z-10 flex min-h-screen flex-col items-center px-6 pt-6 sm:pt-28 pb-16 text-white">
       <Toast ref={toastRef} />
 
+      {/* Back button */}
+      <div className="mb-4 w-full max-w-5xl">
+        <button
+          onClick={() => navigate(-1)}
+          className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white/60 transition hover:bg-white/10 hover:text-white"
+        >
+          <i className="pi pi-arrow-left text-xs" />
+          Back
+        </button>
+      </div>
+
       {/* Header */}
       <div className="mb-8 text-center">
         <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 shadow-[0_8px_30px_rgba(109,40,217,0.4)]">

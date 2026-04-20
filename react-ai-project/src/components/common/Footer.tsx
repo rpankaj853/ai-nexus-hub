@@ -70,7 +70,7 @@ export default function Footer() {
 
         <div className="mt-8 flex flex-col items-center gap-1 border-t border-white/10 pt-6 text-center">
           <p className="text-xs text-white/30">
-            © 2026 PRfounder · Built by{" "}
+            © 2026 PRNexus · Built by{" "}
             <a
               href="https://pankajrana.netlify.app/"
               target="_blank"

@@ -58,7 +58,7 @@ function AboutPage() {
       {/* Hero */}
       <div className="mb-16 max-w-2xl text-center">
         <span className="mb-4 inline-block rounded-full border border-white/15 bg-white/5 px-4 py-1 text-xs font-medium text-white/60">
-          About PRfounder
+          About PRNexus
         </span>
         <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
           AI tools built for <br />
@@ -67,7 +67,7 @@ function AboutPage() {
           </span>
         </h1>
         <p className="mt-4 text-base leading-relaxed text-white/55">
-          PRfounder is a suite of AI-powered services designed to help you extract knowledge,
+          PRNexus is a suite of AI-powered services designed to help you extract knowledge,
           get answers, and move faster — without switching between a dozen tools.
         </p>
       </div>

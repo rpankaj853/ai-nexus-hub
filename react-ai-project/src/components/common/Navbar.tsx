@@ -51,10 +51,8 @@ function Navbar({ profileOpen, setProfileOpen, user, onLogout, panelRef }: Navba
       <div className="sm:hidden relative z-50" ref={panelRef}>
         <nav className="mx-4 mt-4 flex items-center justify-between rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-white shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl">
           <NavLink to={loggedIn ? ROUTES.home : ROUTES.login} className="flex items-center gap-2 text-lg font-semibold">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10">
-              <i className="pi pi-star text-base" />
-            </span>
-            <span>PRfounder</span>
+            <img src="/logo.png" alt="PRNexus" className="h-8 w-8 rounded-full" />
+            <span>PRNexus</span>
           </NavLink>
 
           {loggedIn ? (
@@ -88,9 +86,13 @@ function Navbar({ profileOpen, setProfileOpen, user, onLogout, panelRef }: Navba
           )}
         </nav>
 
-        {/* Mobile panel — inline, pushes content below */}
+        {/* Mobile panel — fixed overlay, above all stacking contexts */}
         {profileOpen && loggedIn && (
-          <div className="mx-4 mt-2 rounded-2xl border border-white/15 bg-black/70 p-3 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl">
+          <div
+            className="fixed top-18 left-4 right-4 z-9999 rounded-2xl border border-white/15 bg-black/70 p-3 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
+            onMouseDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+          >
             {user && (
               <div className="mb-2 px-2 pb-2 border-b border-white/10">
                 <p className="text-sm font-semibold text-white">{user.firstname} {user.lastname}</p>
@@ -120,10 +122,8 @@ function Navbar({ profileOpen, setProfileOpen, user, onLogout, panelRef }: Navba
       {/* ── Desktop nav: absolute positioned ── */}
       <nav className="hidden sm:flex absolute left-1/2 top-6 z-20 w-[calc(100%-2rem)] max-w-190 -translate-x-1/2 items-center justify-between rounded-full border border-white/15 bg-white/5 px-5 py-3 text-white shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl md:px-6">
         <NavLink to={loggedIn ? ROUTES.home : ROUTES.login} className="flex items-center gap-3 text-xl font-semibold">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10">
-            <i className="pi pi-star text-lg" />
-          </span>
-          <span>PRfounder</span>
+          <img src="/logo.png" alt="PRNexus" className="h-9 w-9 rounded-full" />
+          <span>PRNexus</span>
         </NavLink>
 
         {loggedIn ? (
@@ -152,7 +152,10 @@ function Navbar({ profileOpen, setProfileOpen, user, onLogout, panelRef }: Navba
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 top-11 w-56 rounded-2xl border border-white/15 bg-white/10 p-3 shadow-[0_18px_50px_rgba(0,0,0,0.35)] backdrop-blur-xl">
+                <div
+                  className="absolute right-0 top-11 w-56 rounded-2xl border border-white/15 bg-white/10 p-3 shadow-[0_18px_50px_rgba(0,0,0,0.35)] backdrop-blur-xl"
+                  onMouseDown={(e) => e.stopPropagation()}
+                >
                   {user && (
                     <div className="mb-2 px-2 pb-2 border-b border-white/10">
                       <p className="text-sm font-semibold text-white">{user.firstname} {user.lastname}</p>
