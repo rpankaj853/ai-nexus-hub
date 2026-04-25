@@ -212,18 +212,36 @@ function QueryNestPage() {
             className="w-full resize-none rounded-2xl border border-white/30 bg-white/5 px-5 py-4 text-sm text-white placeholder:text-white/40 backdrop-blur-md outline-none focus:border-white/60 focus:bg-white/10 transition"
           />
 
-          {/* Ask button */}
-          <button
-            onClick={handleAsk}
-            disabled={loading}
-            className="flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-white text-sm font-semibold text-black shadow-[0_8px_30px_rgba(255,255,255,0.15)] transition hover:bg-white/90 disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {loading ? (
-              <><i className="pi pi-spin pi-spinner text-base" /> Thinking...</>
-            ) : (
-              <><i className="pi pi-send text-base" /> Ask QueryNest</>
-            )}
-          </button>
+          {/* Ask + Reset buttons */}
+          <div className="flex gap-3">
+            <button
+              onClick={handleAsk}
+              disabled={loading}
+              className="flex h-[54px] flex-1 items-center justify-center gap-2 rounded-full bg-white text-sm font-semibold text-black shadow-[0_8px_30px_rgba(255,255,255,0.15)] transition hover:bg-white/90 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {loading ? (
+                <><i className="pi pi-spin pi-spinner text-base" /> Thinking...</>
+              ) : (
+                <><i className="pi pi-send text-base" /> Ask QueryNest</>
+              )}
+            </button>
+            <button
+              onClick={() => {
+                setQuestion("");
+                setUrl("");
+                setFile(null);
+                setAnswer("");
+                setSources([]);
+                setLimitExceeded(false);
+                if (fileInputRef.current) fileInputRef.current.value = "";
+              }}
+              disabled={loading}
+              title="Reset"
+              className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <i className="pi pi-refresh text-base" />
+            </button>
+          </div>
         </div>
 
         {/* RIGHT — answer + sources */}
