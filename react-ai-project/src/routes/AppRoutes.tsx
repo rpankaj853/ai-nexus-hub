@@ -10,6 +10,8 @@ import PaymentSuccessPage from "@/pages/PaymentSuccessPage";
 import PaymentCancelPage from "@/pages/PaymentCancelPage";
 import SettingsPage from "@/pages/SettingsPage";
 import NotFoundPage from "@/pages/NotFoundPage";
+import TermsPage from "@/pages/TermsPage";
+import PrivacyPage from "@/pages/PrivacyPage";
 import PublicLayout from "@/components/common/PublicLayout";
 import { TOKEN_KEYS } from "@/common/apiService";
 import { ROUTES } from "@/routes/routes";
@@ -109,6 +111,8 @@ function AppRoutes() {
             </PublicRoute>
           }
         />
+        <Route path={ROUTES.terms} element={<TermsPage />} />
+        <Route path={ROUTES.privacy} element={<PrivacyPage />} />
       </Route>
       <Route element={<PublicLayout />}>
         <Route path="*" element={<NotFoundPage />} />

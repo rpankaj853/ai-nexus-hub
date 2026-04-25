@@ -38,8 +38,8 @@ export default function Footer() {
           {/* Legal */}
           <div className="flex flex-col gap-3">
             <p className="text-xs font-semibold uppercase tracking-widest text-white/30">Legal</p>
-            <span className="text-sm text-white/30 cursor-not-allowed">Terms of Service</span>
-            <span className="text-sm text-white/30 cursor-not-allowed">Privacy Policy</span>
+            <NavLink to={ROUTES.terms} className="text-sm text-white/55 transition hover:text-white">Terms of Service</NavLink>
+            <NavLink to={ROUTES.privacy} className="text-sm text-white/55 transition hover:text-white">Privacy Policy</NavLink>
           </div>
 
           {/* Product */}

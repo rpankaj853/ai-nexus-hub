@@ -8,4 +8,6 @@ export const ROUTES = {
   paymentSuccess: "/payment/success",
   paymentCancel: "/payment/cancel",
   settings: "/settings",
+  terms: "/terms",
+  privacy: "/privacy",
 } as const;
