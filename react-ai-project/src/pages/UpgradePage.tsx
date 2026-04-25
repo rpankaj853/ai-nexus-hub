@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Toast } from "primereact/toast";
-import { apiService } from "@/common/apiService";
+import { apiService, TOKEN_KEYS } from "@/common/apiService";
 import { showToastError, extractApiError } from "@/common/utils";
 import { USER_KEY, type UserProfile } from "@/pages/LoginPage";
+import { ROUTES } from "@/routes/routes";
 
 interface Plan {
   id: string;
@@ -72,6 +73,7 @@ function UpgradePage() {
   const toastRef = useRef<Toast>(null);
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
 
+  const isLoggedIn = !!localStorage.getItem(TOKEN_KEYS.access);
   const stored = localStorage.getItem(USER_KEY);
   const currentPlan: UserProfile["plan"] = stored ? (JSON.parse(stored) as UserProfile).plan ?? "free" : "free";
 
@@ -149,25 +151,35 @@ function UpgradePage() {
                 ))}
               </ul>
 
-              <button
-                onClick={() => !isCurrent && handleUpgrade(plan.id)}
-                disabled={isCurrent || !!loadingPlan}
-                className={`flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold transition ${
-                  isCurrent
-                    ? "bg-white text-black cursor-default"
-                    : "border border-white/20 text-white hover:bg-white/10"
-                } disabled:opacity-60`}
-              >
-                {isLoading ? (
-                  <><i className="pi pi-spin pi-spinner text-sm" /> Redirecting...</>
-                ) : isCurrent ? (
-                  <><i className="pi pi-check text-sm" /> Current Plan</>
-                ) : ["free", "premium", "elite"].indexOf(plan.id) < ["free", "premium", "elite"].indexOf(currentPlan) ? (
-                  `Downgrade to ${plan.name}`
-                ) : (
-                  `Upgrade to ${plan.name}`
-                )}
-              </button>
+              {!isLoggedIn ? (
+                <button
+                  onClick={() => navigate(ROUTES.login)}
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-white/20 text-sm font-semibold text-white/60 transition hover:bg-white/10 hover:text-white"
+                >
+                  <i className="pi pi-sign-in text-sm" />
+                  Login to {plan.id === "free" ? "Get Started" : `Get ${plan.name}`}
+                </button>
+              ) : (
+                <button
+                  onClick={() => !isCurrent && handleUpgrade(plan.id)}
+                  disabled={isCurrent || !!loadingPlan}
+                  className={`flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold transition ${
+                    isCurrent
+                      ? "bg-white text-black cursor-default"
+                      : "border border-white/20 text-white hover:bg-white/10"
+                  } disabled:opacity-60`}
+                >
+                  {isLoading ? (
+                    <><i className="pi pi-spin pi-spinner text-sm" /> Redirecting...</>
+                  ) : isCurrent ? (
+                    <><i className="pi pi-check text-sm" /> Current Plan</>
+                  ) : ["free", "premium", "elite"].indexOf(plan.id) < ["free", "premium", "elite"].indexOf(currentPlan) ? (
+                    `Downgrade to ${plan.name}`
+                  ) : (
+                    `Upgrade to ${plan.name}`
+                  )}
+                </button>
+              )}
             </div>
           );
         })}

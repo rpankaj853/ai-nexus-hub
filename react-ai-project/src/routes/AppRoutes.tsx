@@ -12,6 +12,7 @@ import SettingsPage from "@/pages/SettingsPage";
 import NotFoundPage from "@/pages/NotFoundPage";
 import TermsPage from "@/pages/TermsPage";
 import PrivacyPage from "@/pages/PrivacyPage";
+import ProductsPage from "@/pages/ProductsPage";
 import PublicLayout from "@/components/common/PublicLayout";
 import { TOKEN_KEYS } from "@/common/apiService";
 import { ROUTES } from "@/routes/routes";
@@ -37,16 +38,9 @@ export function PrivateRoute({ children }: RouteGuardProps) {
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to={ROUTES.login} replace />} />
+      <Route path="/" element={<Navigate to={ROUTES.home} replace />} />
       <Route element={<PublicLayout />}>
-        <Route
-          path={ROUTES.home}
-          element={
-            <PrivateRoute>
-              <HomePage />
-            </PrivateRoute>
-          }
-        />
+        <Route path={ROUTES.home} element={<HomePage />} />
         <Route
           path={ROUTES.about}
           element={
@@ -63,14 +57,7 @@ function AppRoutes() {
             </PrivateRoute>
           }
         />
-        <Route
-          path={ROUTES.upgrade}
-          element={
-            <PrivateRoute>
-              <UpgradePage />
-            </PrivateRoute>
-          }
-        />
+        <Route path={ROUTES.upgrade} element={<UpgradePage />} />
         <Route
           path={ROUTES.settings}
           element={
@@ -113,6 +100,14 @@ function AppRoutes() {
         />
         <Route path={ROUTES.terms} element={<TermsPage />} />
         <Route path={ROUTES.privacy} element={<PrivacyPage />} />
+        <Route
+          path={ROUTES.products}
+          element={
+            <PrivateRoute>
+              <ProductsPage />
+            </PrivateRoute>
+          }
+        />
       </Route>
       <Route element={<PublicLayout />}>
         <Route path="*" element={<NotFoundPage />} />

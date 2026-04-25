@@ -40,7 +40,7 @@ function LoginPage() {
 
   async function handleSubmit() {
     if (!form.username.trim() || !form.password.trim()) {
-      showToastError(toastRef, "Required", "Username and password cannot be empty.");
+      showToastError(toastRef, "Required", "Email and password cannot be empty.");
       return;
     }
 
@@ -74,10 +74,10 @@ function LoginPage() {
           <InputText
             unstyled
             name="username"
-            placeholder="Username"
+            placeholder="Email"
             value={form.username}
             onChange={handleChange}
-            autoComplete="off"
+            autoComplete="email"
             className={INPUT_CLASS}
           />
 

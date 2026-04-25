@@ -45,6 +45,7 @@ export default function Footer() {
           {/* Product */}
           <div className="flex flex-col gap-3">
             <p className="text-xs font-semibold uppercase tracking-widest text-white/30">Product</p>
+            <NavLink to={ROUTES.products} className="text-sm text-white/55 transition hover:text-white">Products</NavLink>
             <NavLink to={ROUTES.upgrade} className="text-sm text-white/55 transition hover:text-white">Pricing</NavLink>
             <NavLink to={ROUTES.about} className="text-sm text-white/55 transition hover:text-white">About</NavLink>
             <NavLink to={ROUTES.queryNest} className="text-sm text-white/55 transition hover:text-white">QueryNest</NavLink>

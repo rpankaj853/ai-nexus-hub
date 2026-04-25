@@ -10,4 +10,5 @@ export const ROUTES = {
   settings: "/settings",
   terms: "/terms",
   privacy: "/privacy",
+  products: "/products",
 } as const;

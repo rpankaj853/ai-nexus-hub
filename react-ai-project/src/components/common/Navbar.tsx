@@ -8,6 +8,7 @@ const isLoggedIn = () => !!localStorage.getItem(TOKEN_KEYS.access);
 
 const NAV_LINKS = [
   { to: ROUTES.home, icon: "pi-home", label: "Home" },
+  { to: ROUTES.products, icon: "pi-th-large", label: "Products" },
   { to: ROUTES.about, icon: "pi-info-circle", label: "About" },
   { to: ROUTES.settings, icon: "pi-cog", label: "Settings" },
 ];
@@ -50,7 +51,7 @@ function Navbar({ profileOpen, setProfileOpen, user, onLogout, panelRef }: Navba
       {/* ── Mobile nav: relative (in document flow) ── */}
       <div className="sm:hidden relative z-50" ref={panelRef}>
         <nav className="mx-4 mt-4 flex items-center justify-between rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-white shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl">
-          <NavLink to={loggedIn ? ROUTES.home : ROUTES.login} className="flex items-center gap-2 text-lg font-semibold">
+          <NavLink to={ROUTES.home} className="flex items-center gap-2 text-lg font-semibold">
             <img src="/logo.png" alt="PRNexus" className="h-8 w-8 rounded-full" />
             <span>PRNexus</span>
           </NavLink>
@@ -121,7 +122,7 @@ function Navbar({ profileOpen, setProfileOpen, user, onLogout, panelRef }: Navba
 
       {/* ── Desktop nav: absolute positioned ── */}
       <nav className="hidden sm:flex absolute left-1/2 top-6 z-20 w-[calc(100%-2rem)] max-w-190 -translate-x-1/2 items-center justify-between rounded-full border border-white/15 bg-white/5 px-5 py-3 text-white shadow-[0_18px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl md:px-6">
-        <NavLink to={loggedIn ? ROUTES.home : ROUTES.login} className="flex items-center gap-3 text-xl font-semibold">
+        <NavLink to={ROUTES.home} className="flex items-center gap-3 text-xl font-semibold">
           <img src="/logo.png" alt="PRNexus" className="h-9 w-9 rounded-full" />
           <span>PRNexus</span>
         </NavLink>
