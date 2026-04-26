@@ -13,7 +13,9 @@ import NotFoundPage from "@/pages/NotFoundPage";
 import TermsPage from "@/pages/TermsPage";
 import PrivacyPage from "@/pages/PrivacyPage";
 import ProductsPage from "@/pages/ProductsPage";
+import ChatrazePage from "@/pages/ChatrazePage";
 import PublicLayout from "@/components/common/PublicLayout";
+import ChatrazeLayout from "@/components/common/ChatrazeLayout";
 import { TOKEN_KEYS } from "@/common/apiService";
 import { ROUTES } from "@/routes/routes";
 
@@ -109,6 +111,18 @@ function AppRoutes() {
           }
         />
       </Route>
+      {/* Full-screen chat layout (no navbar/footer) */}
+      <Route element={<ChatrazeLayout />}>
+        <Route
+          path={ROUTES.chatraze}
+          element={
+            <PrivateRoute>
+              <ChatrazePage />
+            </PrivateRoute>
+          }
+        />
+      </Route>
+
       <Route element={<PublicLayout />}>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

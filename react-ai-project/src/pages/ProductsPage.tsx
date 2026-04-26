@@ -35,11 +35,10 @@ const SERVICES: Service[] = [
     title: "Chatraze",
     description:
       "A persistent AI chat experience with memory. Ask follow-up questions, pick up past conversations, and get context-aware answers.",
-    route: "#",
+    route: ROUTES.chatraze,
     gradient: "from-emerald-600 via-teal-600 to-cyan-600",
     glowColor: "rgba(16,185,129,0.35)",
     tag: "AI · Chat",
-    comingSoon: true,
     slides: [
       { icon: "pi-comments", label: "Chat with Memory" },
       { icon: "pi-history", label: "Follow-up Questions" },

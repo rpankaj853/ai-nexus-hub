@@ -11,4 +11,5 @@ export const ROUTES = {
   terms: "/terms",
   privacy: "/privacy",
   products: "/products",
+  chatraze: "/services/chatraze",
 } as const;

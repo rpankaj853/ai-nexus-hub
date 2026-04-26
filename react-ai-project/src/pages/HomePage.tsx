@@ -36,7 +36,7 @@ const SERVICE_CARDS = [
     title: "Chatraze",
     tag: "AI · Chat",
     desc: "Persistent AI chat with memory. Pick up where you left off, anytime.",
-    badge: "Coming Soon",
+    badge: null,
   },
   {
     gradient: "from-rose-600 via-pink-600 to-fuchsia-600",
@@ -227,24 +227,19 @@ function HomePage() {
       <section className="relative z-10 flex flex-col items-center px-6 pb-20">
         <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-white/30">Coming Soon</p>
         <h2 className="mb-8 text-center text-2xl font-bold sm:text-3xl">More tools in the pipeline</h2>
-        <div className="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
-          {[
-            { icon: "pi-comments", gradient: "from-emerald-500 to-teal-500", title: "Chatraze", desc: "AI chat with persistent memory across sessions." },
-            { icon: "pi-file-edit", gradient: "from-rose-500 to-pink-500", title: "MediScript", desc: "Prescription decoder with dosage alerts and reports." },
-          ].map((t) => (
-            <div key={t.title} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md">
-              <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br ${t.gradient}`}>
-                <i className={`pi ${t.icon} text-white text-lg`} />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-white">{t.title}</p>
-                <p className="text-xs text-white/45">{t.desc}</p>
-              </div>
-              <span className="ml-auto shrink-0 rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white/40">
-                Soon
-              </span>
+        <div className="flex justify-center">
+          <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md w-full max-w-sm">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-rose-500 to-pink-500">
+              <i className="pi pi-file-edit text-white text-lg" />
             </div>
-          ))}
+            <div>
+              <p className="text-sm font-semibold text-white">MediScript</p>
+              <p className="text-xs text-white/45">Prescription decoder with dosage alerts and reports.</p>
+            </div>
+            <span className="ml-auto shrink-0 rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white/40">
+              Soon
+            </span>
+          </div>
         </div>
       </section>
     </div>
