@@ -294,8 +294,11 @@ async def stream_chat(
     openai_messages.extend(history)
     openai_messages.append({"role": "user", "content": user_message})
 
+    # Validate key and build client before any yield so we can still raise
+    # a proper HTTP error if the key is missing entirely.
     client = _get_openai_client()
     full_response = ""
+    stream_error: str | None = None
 
     try:
         with client.chat.completions.create(
@@ -309,13 +312,19 @@ async def stream_chat(
                     full_response += delta
                     yield f"data: {json.dumps({'type': 'token', 'content': delta})}\n\n"
     except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="OpenAI chat failed.",
-        ) from exc
+        # Cannot raise HTTPException once streaming has started — yield an error event instead.
+        err_msg = str(exc)
+        if "401" in err_msg or "invalid_api_key" in err_msg or "AuthenticationError" in type(exc).__name__:
+            stream_error = "OpenAI API key is invalid or missing. Please check the OPENAI_API_KEY environment variable."
+        else:
+            stream_error = "OpenAI request failed. Please try again."
+        yield f"data: {json.dumps({'type': 'error', 'content': stream_error})}\n\n"
+        yield f"data: {json.dumps({'type': 'done', 'title': conv.title, 'is_compacted': conv.is_compacted})}\n\n"
+        return
 
-    # Save assistant message
-    _save_message(db, str(conv.id), "assistant", full_response)
+    # Save assistant message only if we got a response
+    if full_response:
+        _save_message(db, str(conv.id), "assistant", full_response)
 
     # Auto-set title from first user message
     if conv.title == "New Chat" and user_message:

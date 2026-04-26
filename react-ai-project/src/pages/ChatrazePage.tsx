@@ -352,6 +352,9 @@ function ChatrazePage() {
                   m.id === assistantId ? { ...m, content: m.content + event.content } : m
                 )
               );
+            } else if (event.type === "error") {
+              showToastError(toastRef, "Error", event.content ?? "Something went wrong.");
+              setMessages((prev) => prev.filter((m) => m.id !== assistantId));
             } else if (event.type === "compacted") {
               setIsCompacted(true);
             } else if (event.type === "done") {
