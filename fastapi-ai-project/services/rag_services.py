@@ -225,15 +225,16 @@ async def stream_openai_answer(question: str, sources: list[dict]) -> AsyncGener
         return
 
     if not OPENAI_API_KEY:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="OPENAI_API_KEY is missing in .env.",
-        )
+        yield f"data: {json.dumps({'type': 'error', 'content': 'OPENAI_API_KEY is missing. Please check the server configuration.'})}\n\n"
+        yield f"data: {json.dumps({'type': 'done'})}\n\n"
+        return
 
     try:
         from openai import OpenAI
     except ImportError:
-        _missing_package_error("openai")
+        yield f"data: {json.dumps({'type': 'error', 'content': 'openai package is not installed.'})}\n\n"
+        yield f"data: {json.dumps({'type': 'done'})}\n\n"
+        return
 
     context = build_context(sources)
     client = OpenAI(api_key=OPENAI_API_KEY)
@@ -261,10 +262,14 @@ async def stream_openai_answer(question: str, sources: list[dict]) -> AsyncGener
                 if event.type == "response.output_text.delta":
                     yield f"data: {json.dumps({'type': 'token', 'content': event.delta})}\n\n"
     except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="OpenAI answer generation failed.",
-        ) from exc
+        err_msg = str(exc)
+        if "401" in err_msg or "invalid_api_key" in err_msg or "AuthenticationError" in type(exc).__name__:
+            content = "OpenAI API key is invalid or missing. Please check the OPENAI_API_KEY environment variable."
+        else:
+            content = "OpenAI answer generation failed. Please try again."
+        yield f"data: {json.dumps({'type': 'error', 'content': content})}\n\n"
+        yield f"data: {json.dumps({'type': 'done'})}\n\n"
+        return
 
     yield f"data: {json.dumps({'type': 'done'})}\n\n"
 

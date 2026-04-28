@@ -709,7 +709,7 @@ function ChatrazePage() {
         {/* Input area */}
         <div className="border-t border-white/8 bg-black/30 backdrop-blur-md px-4 py-3">
           <div className="mx-auto max-w-5xl">
-            <div className="flex flex-col rounded-2xl border border-white/15 bg-white/5 backdrop-blur-md focus-within:border-white/30 transition">
+            <div className="flex flex-col rounded-2xl border border-white/25 bg-white/10 backdrop-blur-md focus-within:border-white/40 transition">
 
               {/* File badge — inside the box, top row */}
               {(pendingFile || documentName) && (
@@ -763,7 +763,7 @@ function ChatrazePage() {
                   placeholder="Message Chatraze…"
                   rows={1}
                   disabled={loading}
-                  className="flex-1 resize-none bg-transparent text-sm text-white placeholder:text-white/30 outline-none leading-relaxed max-h-50 overflow-y-auto"
+                  className="flex-1 resize-none bg-transparent text-sm text-white placeholder:text-white/60 outline-none leading-relaxed max-h-50 overflow-y-auto"
                 />
 
               {/* Send */}

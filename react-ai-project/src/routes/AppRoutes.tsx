@@ -16,6 +16,7 @@ import ProductsPage from "@/pages/ProductsPage";
 import ChatrazePage from "@/pages/ChatrazePage";
 import PublicLayout from "@/components/common/PublicLayout";
 import ChatrazeLayout from "@/components/common/ChatrazeLayout";
+import QueryNestLayout from "@/components/common/QueryNestLayout";
 import { TOKEN_KEYS } from "@/common/apiService";
 import { ROUTES } from "@/routes/routes";
 
@@ -51,14 +52,7 @@ function AppRoutes() {
             </PrivateRoute>
           }
         />
-        <Route
-          path={ROUTES.queryNest}
-          element={
-            <PrivateRoute>
-              <QueryNestPage />
-            </PrivateRoute>
-          }
-        />
+        {/* placeholder removed — QueryNest has its own layout below */}
         <Route path={ROUTES.upgrade} element={<UpgradePage />} />
         <Route
           path={ROUTES.settings}
@@ -111,6 +105,18 @@ function AppRoutes() {
           }
         />
       </Route>
+      {/* QueryNest — LightRays background with Navbar/Footer */}
+      <Route element={<QueryNestLayout />}>
+        <Route
+          path={ROUTES.queryNest}
+          element={
+            <PrivateRoute>
+              <QueryNestPage />
+            </PrivateRoute>
+          }
+        />
+      </Route>
+
       {/* Full-screen chat layout (no navbar/footer) */}
       <Route element={<ChatrazeLayout />}>
         <Route

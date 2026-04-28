@@ -153,7 +153,7 @@ function QueryNestPage() {
 
       {/* Header */}
       <div className="mb-8 text-center">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 shadow-[0_8px_30px_rgba(109,40,217,0.4)]">
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-violet-500 to-indigo-600 shadow-[0_8px_30px_rgba(109,40,217,0.4)]">
           <i className="pi pi-comments text-2xl" />
         </div>
         <h1 className="text-3xl font-bold">QueryNest</h1>
@@ -164,7 +164,7 @@ function QueryNestPage() {
       <div className="w-full max-w-5xl flex flex-col lg:flex-row gap-6 items-start">
 
         {/* LEFT — form */}
-        <div className="w-full lg:w-[420px] shrink-0 flex flex-col gap-5">
+        <div className="w-full lg:w-105 shrink-0 flex flex-col gap-5">
           {/* Source type toggle */}
           <div className="flex rounded-full border border-white/15 bg-white/5 p-1">
             {(["pdf", "url"] as SourceType[]).map((type) => (
@@ -193,10 +193,10 @@ function QueryNestPage() {
               placeholder="https://example.com/article"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              className="h-[54px] w-full rounded-full border border-white/30 bg-white/5 px-6 text-sm text-white placeholder:text-white/40 backdrop-blur-md outline-none focus:border-white/60 focus:bg-white/10 transition"
+              className="h-13.5 w-full rounded-full border border-white/30 bg-white/10 px-6 text-sm text-white placeholder:text-white/60 backdrop-blur-md outline-none focus:border-white/60 focus:bg-white/15 transition"
             />
           ) : (
-            <label className="flex h-[54px] w-full cursor-pointer items-center gap-3 rounded-full border border-dashed border-white/30 bg-white/5 px-6 text-sm text-white/60 backdrop-blur-md transition hover:border-white/50 hover:bg-white/10">
+            <label className="flex h-13.5 w-full cursor-pointer items-center gap-3 rounded-full border border-dashed border-white/30 bg-white/10 px-6 text-sm text-white/70 backdrop-blur-md transition hover:border-white/50 hover:bg-white/15">
               <i className="pi pi-upload text-base" />
               <span className="truncate">{file ? file.name : "Choose a PDF file"}</span>
               <input ref={fileInputRef} type="file" accept=".pdf" className="hidden" onChange={handleFileChange} />
@@ -209,7 +209,7 @@ function QueryNestPage() {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             rows={4}
-            className="w-full resize-none rounded-2xl border border-white/30 bg-white/5 px-5 py-4 text-sm text-white placeholder:text-white/40 backdrop-blur-md outline-none focus:border-white/60 focus:bg-white/10 transition"
+            className="w-full resize-none rounded-2xl border border-white/30 bg-white/10 px-5 py-4 text-sm text-white placeholder:text-white/60 backdrop-blur-md outline-none focus:border-white/60 focus:bg-white/15 transition"
           />
 
           {/* Ask + Reset buttons */}
@@ -217,7 +217,7 @@ function QueryNestPage() {
             <button
               onClick={handleAsk}
               disabled={loading}
-              className="flex h-[54px] flex-1 items-center justify-center gap-2 rounded-full bg-white text-sm font-semibold text-black shadow-[0_8px_30px_rgba(255,255,255,0.15)] transition hover:bg-white/90 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="flex h-13.5 flex-1 items-center justify-center gap-2 rounded-full bg-white text-sm font-semibold text-black shadow-[0_8px_30px_rgba(255,255,255,0.15)] transition hover:bg-white/90 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <><i className="pi pi-spin pi-spinner text-base" /> Thinking...</>
@@ -237,7 +237,7 @@ function QueryNestPage() {
               }}
               disabled={loading}
               title="Reset"
-              className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex h-13.5 w-13.5 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <i className="pi pi-refresh text-base" />
             </button>
