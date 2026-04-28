@@ -28,9 +28,11 @@ const PLANS: Plan[] = [
     price: "$0",
     highlight: false,
     features: [
-      "3 queries per day",
-      "PDF & URL support",
-      "Standard response speed",
+      "3 AI queries per day (shared)",
+      "QueryNest — PDF & URL Q&A",
+      "Chatraze — persistent AI chat",
+      "PDF upload in chat",
+      "Streamed answers",
       "Community support",
     ],
   },
@@ -42,12 +44,12 @@ const PLANS: Plan[] = [
     highlight: true,
     badge: "Most Popular",
     features: [
-      "50 queries per day",
-      "PDF & URL support",
-      "Faster response speed",
+      "50 AI queries per day (shared)",
+      "QueryNest — PDF & URL Q&A",
+      "Chatraze — persistent AI chat",
+      "PDF upload in chat",
+      "Auto-compact long conversations",
       "Priority email support",
-      "Longer document support",
-      "Answer history",
     ],
   },
   {
@@ -57,13 +59,13 @@ const PLANS: Plan[] = [
     price: "$19",
     highlight: false,
     features: [
-      "100 queries per day",
-      "PDF & URL support",
-      "Fastest response speed",
+      "100 AI queries per day (shared)",
+      "QueryNest — PDF & URL Q&A",
+      "Chatraze — persistent AI chat",
+      "PDF upload in chat",
+      "Auto-compact long conversations",
+      "Early access to new services",
       "Dedicated support",
-      "Unlimited document size",
-      "Answer history",
-      "API access",
     ],
   },
 ];
@@ -103,7 +105,8 @@ function UpgradePage() {
         </span>
         <h1 className="text-4xl font-bold tracking-tight">Choose your plan</h1>
         <p className="mt-3 text-sm text-white/50 max-w-md">
-          Unlock more daily queries and premium features. Upgrade anytime and get answers faster.
+          One plan covers all services — QueryNest and Chatraze share your daily quota.
+          Upgrade anytime, cancel anytime.
         </p>
       </div>
 
