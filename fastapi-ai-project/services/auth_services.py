@@ -3,6 +3,8 @@ import hashlib
 import hmac
 import json
 import os
+import random
+import string
 from datetime import date, datetime, timedelta, timezone
 
 from dotenv import load_dotenv
@@ -199,6 +201,39 @@ def check_and_increment_usage(db: Session, user: User):
         return False
 
     db_user.daily_query_count += 1
+    db.commit()
+    return True
+
+
+OTP_EXPIRE_MINUTES = 10
+
+
+def generate_otp() -> str:
+    return "".join(random.choices(string.digits, k=6))
+
+
+def send_verification_otp(db: Session, user: User) -> None:
+    from services.email_service import send_otp_email
+
+    otp = generate_otp()
+    db_user = db.query(User).filter(User.id == user.id).first()
+    db_user.otp_code = otp
+    db_user.otp_expires_at = datetime.now(timezone.utc) + timedelta(minutes=OTP_EXPIRE_MINUTES)
+    db.commit()
+    send_otp_email(db_user.email, db_user.firstname, otp)
+
+
+def verify_otp(db: Session, email: str, otp: str) -> bool:
+    user = db.query(User).filter(User.email == email).first()
+    if not user:
+        return False
+    if not user.otp_code or user.otp_code != otp:
+        return False
+    if not user.otp_expires_at or datetime.now(timezone.utc).replace(tzinfo=None) > user.otp_expires_at:
+        return False
+    user.is_verified = True
+    user.otp_code = None
+    user.otp_expires_at = None
     db.commit()
     return True
 

@@ -36,9 +36,9 @@ function SignupPage() {
         endpoint: "/api/v1/users/signup",
         payload: form,
       });
+      const email = form.email;
       setForm({ username: "", firstname: "", lastname: "", email: "", password1: "", password2: "" });
-      toastRef.current?.show({ severity: "success", summary: "Success", detail: "Account created!", life: 3500 });
-      setTimeout(() => navigate(ROUTES.login), 3500);
+      navigate(ROUTES.verifyEmail, { state: { email } });
     } catch (err: unknown) {
       showToastError(toastRef, "Error", extractApiError(err, "Signup failed. Please try again."));
     }

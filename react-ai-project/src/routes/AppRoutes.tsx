@@ -14,6 +14,7 @@ import TermsPage from "@/pages/TermsPage";
 import PrivacyPage from "@/pages/PrivacyPage";
 import ProductsPage from "@/pages/ProductsPage";
 import ChatrazePage from "@/pages/ChatrazePage";
+import VerifyEmailPage from "@/pages/VerifyEmailPage";
 import PublicLayout from "@/components/common/PublicLayout";
 import ChatrazeLayout from "@/components/common/ChatrazeLayout";
 import QueryNestLayout from "@/components/common/QueryNestLayout";
@@ -96,6 +97,7 @@ function AppRoutes() {
         />
         <Route path={ROUTES.terms} element={<TermsPage />} />
         <Route path={ROUTES.privacy} element={<PrivacyPage />} />
+        <Route path={ROUTES.verifyEmail} element={<VerifyEmailPage />} />
         <Route
           path={ROUTES.products}
           element={

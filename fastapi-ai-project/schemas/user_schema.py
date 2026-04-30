@@ -22,6 +22,15 @@ class ChangePasswordRequest(BaseModel):
     confirm_new_password: str
 
 
+class OtpRequest(BaseModel):
+    email: str
+    otp: str
+
+
+class ResendOtpRequest(BaseModel):
+    email: str
+
+
 class UserSignup(BaseModel):
     username: str
     password1: str

@@ -62,7 +62,12 @@ function LoginPage() {
       setForm({ username: "", password: "" });
       navigate(ROUTES.home);
     } catch (err: unknown) {
-      showToastError(toastRef, "Error", extractApiError(err, "Login failed. Please try again."));
+      const msg = extractApiError(err, "");
+      if (msg === "not_verified") {
+        navigate(ROUTES.verifyEmail, { state: { email: form.username } });
+        return;
+      }
+      showToastError(toastRef, "Error", msg || "Login failed. Please try again.");
     }
   }
 

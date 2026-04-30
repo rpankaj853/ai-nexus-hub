@@ -5,17 +5,20 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from database import SessionLocal
-from schemas.user_schema import ChangePasswordRequest, RefreshTokenRequest, TokenResponse, UserLogin, UserSignup
+from schemas.user_schema import ChangePasswordRequest, OtpRequest, RefreshTokenRequest, ResendOtpRequest, TokenResponse, UserLogin, UserSignup
 from services.auth_services import (
     authenticate_user,
     blacklist_token,
     create_token_pair,
     create_user,
     decode_jwt,
+    get_user_by_email,
     get_user_by_id,
     get_user_by_username_or_email,
     hash_password,
     is_token_blacklisted,
+    send_verification_otp,
+    verify_otp,
     verify_password,
 )
 
@@ -101,7 +104,47 @@ def get_current_user(
 
 @router.post("/signup", status_code=status.HTTP_201_CREATED)
 def signup_user_api(user: UserSignup, db: Session = Depends(get_db)):
-    return signup_user(user, db)
+    result = signup_user(user, db)
+    new_user = get_user_by_email(db, user.email)
+    try:
+        send_verification_otp(db, new_user)
+    except Exception:
+        pass
+    return {**result, "email": user.email}
+
+
+@router.post("/verify-otp", status_code=status.HTTP_200_OK)
+def verify_otp_api(body: OtpRequest, db: Session = Depends(get_db)):
+    success = verify_otp(db, body.email, body.otp)
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired OTP.",
+        )
+    return {"message": "Email verified successfully."}
+
+
+@router.post("/resend-otp", status_code=status.HTTP_200_OK)
+def resend_otp_api(body: ResendOtpRequest, db: Session = Depends(get_db)):
+    user = get_user_by_email(db, body.email)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No account found with this email.",
+        )
+    if user.is_verified:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Email is already verified.",
+        )
+    try:
+        send_verification_otp(db, user)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to send OTP. Please try again.",
+        ) from e
+    return {"message": "OTP resent successfully."}
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -111,6 +154,13 @@ def login_user_api(user: UserLogin, db: Session = Depends(get_db)):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
+        )
+
+    if not authenticated_user.is_verified:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="not_verified",
+            headers={"X-User-Email": authenticated_user.email},
         )
 
     return create_token_pair(authenticated_user)
