@@ -5,8 +5,6 @@ export const ROUTES = {
   about: "/about",
   queryNest: "/services/query-nest",
   upgrade: "/upgrade",
-  paymentSuccess: "/payment/success",
-  paymentCancel: "/payment/cancel",
   settings: "/settings",
   terms: "/terms",
   privacy: "/privacy",

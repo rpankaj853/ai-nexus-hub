@@ -1,107 +1,91 @@
+import hashlib
+import hmac
 import os
 
-import stripe
+import razorpay
+from dotenv import load_dotenv
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from models.user_model import User
 
-stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
+load_dotenv()
 
-PLAN_PRICE_IDS = {
-    "premium": os.getenv("STRIPE_PREMIUM_PRICE_ID"),
-    "elite": os.getenv("STRIPE_ELITE_PRICE_ID"),
+RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID")
+RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET")
+
+PLAN_AMOUNTS = {
+    "premium": int(os.getenv("RAZORPAY_PREMIUM_AMOUNT", "29900")),  # ₹299 in paise
+    "elite": int(os.getenv("RAZORPAY_ELITE_AMOUNT", "59900")),      # ₹599 in paise
 }
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
+
+def _get_client() -> razorpay.Client:
+    if not RAZORPAY_KEY_ID or not RAZORPAY_KEY_SECRET:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Razorpay credentials are not configured.",
+        )
+    return razorpay.Client(auth=(RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET))
 
 
-def get_or_create_stripe_customer(db: Session, user: User) -> str:
-    if user.stripe_customer_id:
-        return user.stripe_customer_id
-
-    customer = stripe.Customer.create(
-        email=user.email,
-        name=f"{user.firstname} {user.lastname}",
-        metadata={"user_id": str(user.id)},
-    )
-    user.stripe_customer_id = customer.id
-    db.commit()
-    return customer.id
-
-
-def create_checkout_session(db: Session, user: User, plan: str) -> str:
-    if plan not in PLAN_PRICE_IDS:
+def create_order(user: User, plan: str) -> dict:
+    if plan not in PLAN_AMOUNTS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid plan '{plan}'. Choose 'premium' or 'elite'.",
         )
 
-    price_id = PLAN_PRICE_IDS[plan]
-    if not price_id:
+    client = _get_client()
+    order = client.order.create({
+        "amount": PLAN_AMOUNTS[plan],
+        "currency": "INR",
+        "notes": {
+            "user_id": str(user.id),
+            "plan": plan,
+            "email": user.email,
+        },
+    })
+
+    return {
+        "order_id": order["id"],
+        "amount": order["amount"],
+        "currency": order["currency"],
+        "key_id": RAZORPAY_KEY_ID,
+        "plan": plan,
+        "name": user.firstname,
+        "email": user.email,
+    }
+
+
+def verify_and_upgrade(
+    db: Session,
+    user: User,
+    payment_id: str,
+    order_id: str,
+    signature: str,
+    plan: str,
+) -> None:
+    if not RAZORPAY_KEY_SECRET:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Stripe price ID for '{plan}' plan is not configured.",
+            detail="Razorpay credentials are not configured.",
         )
 
-    customer_id = get_or_create_stripe_customer(db, user)
+    msg = f"{order_id}|{payment_id}"
+    expected = hmac.new(
+        RAZORPAY_KEY_SECRET.encode("utf-8"),
+        msg.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
 
-    session = stripe.checkout.Session.create(
-        customer=customer_id,
-        payment_method_types=["card"],
-        line_items=[{"price": price_id, "quantity": 1}],
-        mode="subscription",
-        success_url=f"{FRONTEND_URL}/payment/success?plan={plan}",
-        cancel_url=f"{FRONTEND_URL}/payment/cancel",
-        metadata={"user_id": str(user.id), "plan": plan},
-    )
-    return session.url
-
-
-def handle_webhook_event(payload: bytes, sig_header: str, db: Session):
-    webhook_secret = os.getenv("STRIPE_WEBHOOK_SECRET")
-    if not webhook_secret:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Stripe webhook secret is not configured.",
-        )
-
-    try:
-        event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
-    except stripe.errors.SignatureVerificationError:
+    if not hmac.compare_digest(expected, signature):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid Stripe webhook signature.",
+            detail="Invalid payment signature. Payment could not be verified.",
         )
 
-    if event["type"] == "checkout.session.completed":
-        session = event["data"]["object"]
-        _upgrade_user_plan(db, session)
-
-    elif event["type"] == "customer.subscription.deleted":
-        subscription = event["data"]["object"]
-        _downgrade_user_plan(db, subscription)
-
-
-def _upgrade_user_plan(db: Session, session: dict):
-    user_id = session.get("metadata", {}).get("user_id")
-    plan = session.get("metadata", {}).get("plan")
-
-    if not user_id or not plan:
-        return
-
-    user = db.query(User).filter(User.id == int(user_id)).first()
-    if user:
-        user.plan = plan
-        db.commit()
-
-
-def _downgrade_user_plan(db: Session, subscription: dict):
-    customer_id = subscription.get("customer")
-    if not customer_id:
-        return
-
-    user = db.query(User).filter(User.stripe_customer_id == customer_id).first()
-    if user:
-        user.plan = "free"
+    db_user = db.query(User).filter(User.id == user.id).first()
+    if db_user:
+        db_user.plan = plan
         db.commit()

@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from api.v1.endpoints.user_endpoint import get_current_user
 from database import SessionLocal
-from services.payment_services import create_checkout_session, handle_webhook_event
+from services.payment_services import create_order, verify_and_upgrade
 
 router = APIRouter()
 
@@ -17,31 +17,38 @@ def get_db():
         db.close()
 
 
-class CheckoutRequest(BaseModel):
-    plan: str  # "premium" or "elite"
+class OrderRequest(BaseModel):
+    plan: str
 
 
-@router.post("/create-checkout-session")
-def create_checkout_session_api(
-    body: CheckoutRequest,
+class VerifyRequest(BaseModel):
+    razorpay_payment_id: str
+    razorpay_order_id: str
+    razorpay_signature: str
+    plan: str
+
+
+@router.post("/create-order", status_code=status.HTTP_200_OK)
+def create_order_api(
+    body: OrderRequest,
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    url = create_checkout_session(db, current_user, body.plan)
-    return {"url": url}
+    return create_order(current_user, body.plan)
 
 
-@router.post("/webhook", status_code=status.HTTP_200_OK)
-async def stripe_webhook(
-    request: Request,
-    stripe_signature: str = Header(None, alias="stripe-signature"),
+@router.post("/verify-payment", status_code=status.HTTP_200_OK)
+def verify_payment_api(
+    body: VerifyRequest,
+    current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    payload = await request.body()
-    if not stripe_signature:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Missing Stripe-Signature header.",
-        )
-    handle_webhook_event(payload, stripe_signature, db)
-    return {"received": True}
+    verify_and_upgrade(
+        db,
+        current_user,
+        body.razorpay_payment_id,
+        body.razorpay_order_id,
+        body.razorpay_signature,
+        body.plan,
+    )
+    return {"message": "Payment verified successfully.", "plan": body.plan}

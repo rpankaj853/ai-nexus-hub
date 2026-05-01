@@ -12,13 +12,13 @@ const SECTIONS = [
     icon: "pi-cog",
     title: "2. How We Use Your Information",
     content:
-      "We use your information to provide and improve our services, manage your account and subscription, enforce daily usage limits based on your plan, communicate important service updates, and process payments securely through Stripe.",
+      "We use your information to provide and improve our services, manage your account and subscription, enforce daily usage limits based on your plan, communicate important service updates, and process payments securely through Razorpay.",
   },
   {
     icon: "pi-share-alt",
     title: "3. Data Sharing",
     content:
-      "We do not sell your personal data. We share data only with trusted third-party services required to operate PRNexus: Stripe for payment processing, and Railway for cloud hosting. These providers have their own privacy policies and handle data securely.",
+      "We do not sell your personal data. We share data only with trusted third-party services required to operate PRNexus: Razorpay for payment processing, and Railway for cloud hosting. These providers have their own privacy policies and handle data securely.",
   },
   {
     icon: "pi-file-pdf",
@@ -46,9 +46,9 @@ const SECTIONS = [
   },
   {
     icon: "pi-shopping-cart",
-    title: "8. Stripe & Payments",
+    title: "8. Razorpay & Payments",
     content:
-      "Payment processing is handled entirely by Stripe. We do not store your credit card information on our servers. Stripe's privacy policy governs how your payment data is handled. You can review it at stripe.com/privacy.",
+      "Payment processing is handled entirely by Razorpay. We do not store your card or UPI details on our servers. Razorpay's privacy policy governs how your payment data is handled. You can review it at razorpay.com/privacy.",
   },
   {
     icon: "pi-globe",

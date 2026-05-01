@@ -24,7 +24,7 @@ class User(Base):
     plan = Column(String, default="free", nullable=False)
     daily_query_count = Column(Integer, default=0, nullable=False)
     last_query_date = Column(Date, nullable=True)
-    stripe_customer_id = Column(String, nullable=True)
+
     is_verified = Column(Boolean, default=False, nullable=False)
     otp_code = Column(String(6), nullable=True)
     otp_expires_at = Column(DateTime, nullable=True)

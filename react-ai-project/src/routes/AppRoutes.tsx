@@ -6,8 +6,6 @@ import HomePage from "@/pages/HomePage";
 import AboutPage from "@/pages/AboutPage";
 import QueryNestPage from "@/pages/QueryNestPage";
 import UpgradePage from "@/pages/UpgradePage";
-import PaymentSuccessPage from "@/pages/PaymentSuccessPage";
-import PaymentCancelPage from "@/pages/PaymentCancelPage";
 import SettingsPage from "@/pages/SettingsPage";
 import NotFoundPage from "@/pages/NotFoundPage";
 import TermsPage from "@/pages/TermsPage";
@@ -60,22 +58,6 @@ function AppRoutes() {
           element={
             <PrivateRoute>
               <SettingsPage />
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path={ROUTES.paymentSuccess}
-          element={
-            <PrivateRoute>
-              <PaymentSuccessPage />
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path={ROUTES.paymentCancel}
-          element={
-            <PrivateRoute>
-              <PaymentCancelPage />
             </PrivateRoute>
           }
         />

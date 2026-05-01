@@ -6,6 +6,45 @@ import { showToastError, extractApiError } from "@/common/utils";
 import { USER_KEY, type UserProfile } from "@/pages/LoginPage";
 import { ROUTES } from "@/routes/routes";
 
+declare global {
+  interface Window {
+    Razorpay: new (options: RazorpayOptions) => RazorpayInstance;
+  }
+}
+
+interface RazorpayOptions {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  prefill: { name: string; email: string };
+  theme: { color: string };
+  handler: (response: RazorpayResponse) => void;
+  modal: { ondismiss: () => void };
+}
+
+interface RazorpayInstance {
+  open: () => void;
+}
+
+interface RazorpayResponse {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}
+
+interface OrderResponse {
+  order_id: string;
+  amount: number;
+  currency: string;
+  key_id: string;
+  plan: string;
+  name: string;
+  email: string;
+}
+
 interface Plan {
   id: string;
   name: string;
@@ -16,16 +55,12 @@ interface Plan {
   features: string[];
 }
 
-interface CheckoutResponse {
-  url: string;
-}
-
 const PLANS: Plan[] = [
   {
     id: "free",
     name: "Free",
     queries: 3,
-    price: "$0",
+    price: "₹0",
     highlight: false,
     features: [
       "3 AI queries per day (shared)",
@@ -40,7 +75,7 @@ const PLANS: Plan[] = [
     id: "premium",
     name: "Premium",
     queries: 50,
-    price: "$9",
+    price: "₹299",
     highlight: true,
     badge: "Most Popular",
     features: [
@@ -56,7 +91,7 @@ const PLANS: Plan[] = [
     id: "elite",
     name: "Elite",
     queries: 100,
-    price: "$19",
+    price: "₹599",
     highlight: false,
     features: [
       "100 AI queries per day (shared)",
@@ -77,28 +112,81 @@ function UpgradePage() {
 
   const isLoggedIn = !!localStorage.getItem(TOKEN_KEYS.access);
   const stored = localStorage.getItem(USER_KEY);
-  const currentPlan: UserProfile["plan"] = stored ? (JSON.parse(stored) as UserProfile).plan ?? "free" : "free";
+  const currentPlan: UserProfile["plan"] = stored
+    ? (JSON.parse(stored) as UserProfile).plan ?? "free"
+    : "free";
 
   async function handleUpgrade(planId: string) {
+    if (planId === "free") return;
     setLoadingPlan(planId);
+
     try {
-      const data = await apiService.post<CheckoutResponse>({
-        endpoint: "/api/v1/billing/create-checkout-session",
+      const order = await apiService.post<OrderResponse>({
+        endpoint: "/api/v1/billing/create-order",
         payload: { plan: planId },
       });
-      window.location.href = data.url;
-    } catch (err: unknown) {
+
+      const options: RazorpayOptions = {
+        key: order.key_id,
+        amount: order.amount,
+        currency: order.currency,
+        name: "PRNexus",
+        description: `${planId.charAt(0).toUpperCase() + planId.slice(1)} Plan — Monthly`,
+        order_id: order.order_id,
+        prefill: { name: order.name, email: order.email },
+        theme: { color: "#7c3aed" },
+        handler: async (response: RazorpayResponse) => {
+          try {
+            await apiService.post({
+              endpoint: "/api/v1/billing/verify-payment",
+              payload: {
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature,
+                plan: planId,
+              },
+            });
+
+            // Update local user profile
+            const storedUser = localStorage.getItem(USER_KEY);
+            if (storedUser) {
+              const user = JSON.parse(storedUser) as UserProfile;
+              localStorage.setItem(USER_KEY, JSON.stringify({ ...user, plan: planId }));
+            }
+
+            toastRef.current?.show({
+              severity: "success",
+              summary: "Payment Successful!",
+              detail: `You are now on the ${planId.charAt(0).toUpperCase() + planId.slice(1)} plan.`,
+              life: 4000,
+            });
+
+            setTimeout(() => navigate(ROUTES.home), 4000);
+          } catch (err) {
+            showToastError(toastRef, "Verification Failed", extractApiError(err, "Payment received but verification failed. Contact support."));
+          } finally {
+            setLoadingPlan(null);
+          }
+        },
+        modal: {
+          ondismiss: () => setLoadingPlan(null),
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (err) {
       showToastError(toastRef, "Error", extractApiError(err, "Failed to start checkout. Please try again."));
-    } finally {
       setLoadingPlan(null);
     }
   }
+
+  const planOrder = ["free", "premium", "elite"];
 
   return (
     <div className="relative z-10 flex min-h-screen flex-col items-center px-6 pt-6 sm:pt-28 pb-16 text-white">
       <Toast ref={toastRef} />
 
-      {/* Header */}
       <div className="mb-12 text-center">
         <span className="mb-3 inline-block rounded-full border border-white/15 bg-white/5 px-4 py-1 text-xs font-medium text-white/60">
           Pricing
@@ -110,7 +198,6 @@ function UpgradePage() {
         </p>
       </div>
 
-      {/* Plan cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 w-full max-w-4xl">
         {PLANS.map((plan) => {
           const isLoading = loadingPlan === plan.id;
@@ -125,7 +212,6 @@ function UpgradePage() {
                   : "border-white/10 bg-white/5"
               }`}
             >
-              {/* Current plan badge overrides "Most Popular" */}
               {isCurrent ? (
                 <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-white px-4 py-0.5 text-xs font-semibold text-black shadow">
                   Current Plan
@@ -164,19 +250,21 @@ function UpgradePage() {
                 </button>
               ) : (
                 <button
-                  onClick={() => !isCurrent && handleUpgrade(plan.id)}
-                  disabled={isCurrent || !!loadingPlan}
+                  onClick={() => !isCurrent && plan.id !== "free" && handleUpgrade(plan.id)}
+                  disabled={isCurrent || !!loadingPlan || plan.id === "free"}
                   className={`flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold transition ${
-                    isCurrent
-                      ? "bg-white text-black cursor-default"
+                    isCurrent || plan.id === "free"
+                      ? "bg-white/10 text-white/40 cursor-default"
                       : "border border-white/20 text-white hover:bg-white/10"
                   } disabled:opacity-60`}
                 >
                   {isLoading ? (
-                    <><i className="pi pi-spin pi-spinner text-sm" /> Redirecting...</>
+                    <><i className="pi pi-spin pi-spinner text-sm" /> Opening checkout…</>
                   ) : isCurrent ? (
                     <><i className="pi pi-check text-sm" /> Current Plan</>
-                  ) : ["free", "premium", "elite"].indexOf(plan.id) < ["free", "premium", "elite"].indexOf(currentPlan) ? (
+                  ) : plan.id === "free" ? (
+                    "Free Forever"
+                  ) : planOrder.indexOf(plan.id) < planOrder.indexOf(currentPlan) ? (
                     `Downgrade to ${plan.name}`
                   ) : (
                     `Upgrade to ${plan.name}`
