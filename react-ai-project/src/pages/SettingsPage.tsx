@@ -1,11 +1,15 @@
 import { useRef, useState } from "react";
+import { NavLink } from "react-router-dom";
 import { Toast } from "primereact/toast";
 import { apiService } from "@/common/apiService";
 import { showToastError, extractApiError } from "@/common/utils";
+import { USER_KEY } from "@/pages/LoginPage";
+import { ROUTES } from "@/routes/routes";
 
-type Section = "change-password";
+type Section = "plan" | "change-password";
 
 const MENU_ITEMS: { id: Section; icon: string; label: string }[] = [
+  { id: "plan", icon: "pi-credit-card", label: "Plan" },
   { id: "change-password", icon: "pi-lock", label: "Change Password" },
 ];
 
@@ -20,6 +24,72 @@ const EMPTY_FORM: ChangePasswordForm = {
   new_password: "",
   confirm_new_password: "",
 };
+
+const PLAN_LABELS: Record<string, string> = {
+  free: "Free",
+  premium: "Premium",
+  elite: "Elite",
+};
+
+const PLAN_COLORS: Record<string, string> = {
+  free: "text-white/50",
+  premium: "text-violet-300",
+  elite: "text-amber-300",
+};
+
+function PlanSection() {
+  const raw = localStorage.getItem(USER_KEY);
+  const profile = raw ? JSON.parse(raw) : null;
+  const plan: string = profile?.plan ?? "free";
+  const expiresAt: string | null = profile?.plan_expires_at ?? null;
+
+  const formattedExpiry = expiresAt
+    ? new Date(expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })
+    : null;
+
+  const isPaid = plan !== "free";
+
+  return (
+    <div className="w-full max-w-md">
+      <div className="mb-6">
+        <h2 className="text-xl font-bold text-white">Your Plan</h2>
+        <p className="mt-1 text-sm text-white/45">Current subscription details.</p>
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <div className="rounded-xl border border-white/15 bg-white/8 px-5 py-4">
+          <p className="text-xs font-medium text-white/50 mb-1">Active Plan</p>
+          <p className={`text-2xl font-bold ${PLAN_COLORS[plan] ?? "text-white"}`}>
+            {PLAN_LABELS[plan] ?? plan}
+          </p>
+        </div>
+
+        {isPaid && formattedExpiry && (
+          <div className="rounded-xl border border-white/15 bg-white/8 px-5 py-4">
+            <p className="text-xs font-medium text-white/50 mb-1">Renews / Expires On</p>
+            <p className="text-base font-semibold text-white">{formattedExpiry}</p>
+            <p className="mt-1 text-xs text-white/40">Your plan will automatically downgrade to Free if not renewed.</p>
+          </div>
+        )}
+
+        {!isPaid && (
+          <div className="rounded-xl border border-white/15 bg-white/8 px-5 py-4">
+            <p className="text-xs font-medium text-white/50 mb-1">Unlock More</p>
+            <p className="text-sm text-white/70">Upgrade to Premium or Elite to access advanced features.</p>
+          </div>
+        )}
+
+        <NavLink
+          to={ROUTES.upgrade}
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-black transition hover:bg-white/90"
+        >
+          <i className="pi pi-arrow-up-right text-sm" />
+          {isPaid ? "Manage Plan" : "Upgrade Now"}
+        </NavLink>
+      </div>
+    </div>
+  );
+}
 
 function ChangePasswordSection() {
   const toastRef = useRef<Toast>(null);
@@ -126,7 +196,7 @@ function ChangePasswordSection() {
 }
 
 function SettingsPage() {
-  const [active, setActive] = useState<Section>("change-password");
+  const [active, setActive] = useState<Section>("plan");
 
   return (
     <div className="relative z-10 flex min-h-screen flex-col px-4 pt-6 pb-16 text-white sm:px-6 sm:pt-28">
@@ -163,6 +233,7 @@ function SettingsPage() {
 
           {/* Content panel */}
           <div className="flex-1 rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-md sm:p-8">
+            {active === "plan" && <PlanSection />}
             {active === "change-password" && <ChangePasswordSection />}
           </div>
         </div>

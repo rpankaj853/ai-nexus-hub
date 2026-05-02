@@ -21,6 +21,7 @@ export interface UserProfile {
   lastname: string;
   isSuperAdmin: boolean;
   plan: "free" | "premium" | "elite";
+  plan_expires_at: string | null;
 }
 
 export const USER_KEY = "user_profile";
@@ -58,8 +59,8 @@ function LoginPage() {
       const profile = await apiService.get<UserProfile>({
         endpoint: "/api/v1/users/me",
       });
-      const { id, username, email, firstname, lastname, isSuperAdmin, plan } = profile;
-      localStorage.setItem(USER_KEY, JSON.stringify({ id, username, email, firstname, lastname, isSuperAdmin, plan }));
+      const { id, username, email, firstname, lastname, isSuperAdmin, plan, plan_expires_at } = profile;
+      localStorage.setItem(USER_KEY, JSON.stringify({ id, username, email, firstname, lastname, isSuperAdmin, plan, plan_expires_at }));
 
       setForm({ username: "", password: "" });
       navigate(ROUTES.home);

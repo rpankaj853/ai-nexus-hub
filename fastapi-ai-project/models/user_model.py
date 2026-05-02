@@ -28,3 +28,6 @@ class User(Base):
     is_verified = Column(Boolean, default=False, nullable=False)
     otp_code = Column(String(6), nullable=True)
     otp_expires_at = Column(DateTime, nullable=True)
+    plan_expires_at = Column(DateTime, nullable=True)
+    warning_email_sent = Column(Boolean, default=False, nullable=False)
+    expiry_email_sent = Column(Boolean, default=False, nullable=False)

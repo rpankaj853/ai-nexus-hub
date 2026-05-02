@@ -14,11 +14,17 @@ from middleware import (
     validation_exception_handler,
     wrap_success_response,
 )
+from services.scheduler_service import start_scheduler
 
 Base.metadata.create_all(bind=engine)
 run_sql_migrations()
 
 app = FastAPI()
+
+
+@app.on_event("startup")
+def startup_event():
+    start_scheduler()
 
 app.add_exception_handler(StarletteHTTPException, http_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)

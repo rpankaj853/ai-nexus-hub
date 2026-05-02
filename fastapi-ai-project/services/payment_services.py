@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import os
+from datetime import datetime, timedelta, timezone
 
 import razorpay
 from dotenv import load_dotenv
@@ -88,4 +89,7 @@ def verify_and_upgrade(
     db_user = db.query(User).filter(User.id == user.id).first()
     if db_user:
         db_user.plan = plan
+        db_user.plan_expires_at = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(days=30)
+        db_user.warning_email_sent = False
+        db_user.expiry_email_sent = False
         db.commit()

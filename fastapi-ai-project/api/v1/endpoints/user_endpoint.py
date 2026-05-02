@@ -222,6 +222,7 @@ def get_logged_in_user_api(current_user=Depends(get_current_user)):
         "createdDate": current_user.createdDate,
         "isSuperAdmin": current_user.isSuperAdmin,
         "plan": current_user.plan,
+        "plan_expires_at": current_user.plan_expires_at.isoformat() if current_user.plan_expires_at else None,
     }
 
 
