@@ -32,6 +32,7 @@ function LoginPage() {
   const toastRef = useRef<Toast>(null);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ username: "", password: "" });
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -44,6 +45,7 @@ function LoginPage() {
       return;
     }
 
+    setLoading(true);
     try {
       const data = await apiService.post<LoginResponse>({
         endpoint: "/api/v1/users/login",
@@ -68,6 +70,8 @@ function LoginPage() {
         return;
       }
       showToastError(toastRef, "Error", msg || "Login failed. Please try again.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -108,10 +112,13 @@ function LoginPage() {
           </div>
 
           <Button
-            label="Get Started"
+            label={loading ? "Signing in…" : "Get Started"}
+            icon={loading ? "pi pi-spin pi-spinner" : undefined}
+            iconPos="left"
             unstyled
+            disabled={loading}
             onClick={handleSubmit}
-            className="mx-auto h-[54px] min-w-[190px] rounded-full bg-white px-8 text-xl font-medium text-black shadow-[0_18px_50px_rgba(0,0,0,0.22)] transition hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-white/70 focus:ring-offset-2 focus:ring-offset-transparent"
+            className="mx-auto h-[54px] min-w-[190px] rounded-full bg-white px-8 text-xl font-medium text-black shadow-[0_18px_50px_rgba(0,0,0,0.22)] transition hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-white/70 focus:ring-offset-2 focus:ring-offset-transparent disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           />
 
           <p className="text-center text-sm text-white/50">

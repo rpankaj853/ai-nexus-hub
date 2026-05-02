@@ -15,6 +15,7 @@ function SignupPage() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const [form, setForm] = useState({
     username: "",
@@ -31,6 +32,7 @@ function SignupPage() {
 
   async function handleSubmit() {
     if (!validateSignupForm(form, toastRef)) return;
+    setLoading(true);
     try {
       await apiService.post({
         endpoint: "/api/v1/users/signup",
@@ -41,6 +43,8 @@ function SignupPage() {
       navigate(ROUTES.verifyEmail, { state: { email } });
     } catch (err: unknown) {
       showToastError(toastRef, "Error", extractApiError(err, "Signup failed. Please try again."));
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -134,10 +138,13 @@ function SignupPage() {
           </div>
 
           <Button
-            label="Sign Up"
+            label={loading ? "Creating account…" : "Sign Up"}
+            icon={loading ? "pi pi-spin pi-spinner" : undefined}
+            iconPos="left"
             unstyled
+            disabled={loading}
             onClick={handleSubmit}
-            className="mx-auto h-[54px] min-w-[190px] rounded-full bg-white px-8 text-xl font-medium text-black shadow-[0_18px_50px_rgba(0,0,0,0.22)] transition hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-white/70 focus:ring-offset-2 focus:ring-offset-transparent"
+            className="mx-auto h-[54px] min-w-[190px] rounded-full bg-white px-8 text-xl font-medium text-black shadow-[0_18px_50px_rgba(0,0,0,0.22)] transition hover:bg-white/90 focus:outline-none focus:ring-2 focus:ring-white/70 focus:ring-offset-2 focus:ring-offset-transparent disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           />
 
           <p className="text-center text-sm text-white/50">

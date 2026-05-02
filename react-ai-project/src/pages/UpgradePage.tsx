@@ -109,12 +109,37 @@ function UpgradePage() {
   const navigate = useNavigate();
   const toastRef = useRef<Toast>(null);
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
   const isLoggedIn = !!localStorage.getItem(TOKEN_KEYS.access);
   const stored = localStorage.getItem(USER_KEY);
   const currentPlan: UserProfile["plan"] = stored
     ? (JSON.parse(stored) as UserProfile).plan ?? "free"
     : "free";
+
+  async function handleCancelPlan() {
+    setLoadingPlan("free");
+    try {
+      await apiService.post({ endpoint: "/api/v1/billing/cancel-plan" });
+      const storedUser = localStorage.getItem(USER_KEY);
+      if (storedUser) {
+        const user = JSON.parse(storedUser) as UserProfile;
+        localStorage.setItem(USER_KEY, JSON.stringify({ ...user, plan: "free" }));
+      }
+      toastRef.current?.show({
+        severity: "info",
+        summary: "Plan Cancelled",
+        detail: "You are now on the Free plan.",
+        life: 4000,
+      });
+      setTimeout(() => navigate(ROUTES.home), 4000);
+    } catch (err) {
+      showToastError(toastRef, "Error", extractApiError(err, "Failed to cancel plan. Please try again."));
+    } finally {
+      setLoadingPlan(null);
+      setShowCancelConfirm(false);
+    }
+  }
 
   async function handleUpgrade(planId: string) {
     if (planId === "free") return;
@@ -248,6 +273,18 @@ function UpgradePage() {
                   <i className="pi pi-sign-in text-sm" />
                   Login to {plan.id === "free" ? "Get Started" : `Get ${plan.name}`}
                 </button>
+              ) : plan.id === "free" && currentPlan !== "free" ? (
+                <button
+                  onClick={() => setShowCancelConfirm(true)}
+                  disabled={!!loadingPlan}
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-red-400/30 text-sm font-semibold text-red-400/70 transition hover:border-red-400/60 hover:text-red-400 disabled:opacity-50"
+                >
+                  {loadingPlan === "free" ? (
+                    <><i className="pi pi-spin pi-spinner text-sm" /> Cancelling…</>
+                  ) : (
+                    <><i className="pi pi-times text-sm" /> Cancel Plan</>
+                  )}
+                </button>
               ) : (
                 <button
                   onClick={() => !isCurrent && plan.id !== "free" && handleUpgrade(plan.id)}
@@ -262,10 +299,6 @@ function UpgradePage() {
                     <><i className="pi pi-spin pi-spinner text-sm" /> Opening checkout…</>
                   ) : isCurrent ? (
                     <><i className="pi pi-check text-sm" /> Current Plan</>
-                  ) : plan.id === "free" ? (
-                    "Free Forever"
-                  ) : planOrder.indexOf(plan.id) < planOrder.indexOf(currentPlan) ? (
-                    `Downgrade to ${plan.name}`
                   ) : (
                     `Upgrade to ${plan.name}`
                   )}
@@ -283,6 +316,36 @@ function UpgradePage() {
         <i className="pi pi-arrow-left text-xs" />
         Go back
       </button>
+
+      {/* Cancel confirmation dialog */}
+      {showCancelConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-6">
+          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#18181b] p-7 shadow-2xl">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10">
+              <i className="pi pi-exclamation-triangle text-xl text-red-400" />
+            </div>
+            <h2 className="mb-2 text-lg font-semibold text-white">Cancel your plan?</h2>
+            <p className="mb-6 text-sm text-white/50 leading-relaxed">
+              You'll be downgraded to the Free plan immediately and lose access to your current quota. This cannot be undone.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowCancelConfirm(false)}
+                className="flex-1 h-11 rounded-full border border-white/15 text-sm font-medium text-white/60 transition hover:bg-white/10 hover:text-white"
+              >
+                Keep Plan
+              </button>
+              <button
+                onClick={handleCancelPlan}
+                disabled={!!loadingPlan}
+                className="flex-1 h-11 rounded-full bg-red-500/80 text-sm font-medium text-white transition hover:bg-red-500 disabled:opacity-50"
+              >
+                {loadingPlan === "free" ? <i className="pi pi-spin pi-spinner" /> : "Yes, Cancel"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
