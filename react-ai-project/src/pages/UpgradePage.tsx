@@ -206,8 +206,6 @@ function UpgradePage() {
     }
   }
 
-  const planOrder = ["free", "premium", "elite"];
-
   return (
     <div className="relative z-10 flex min-h-screen flex-col items-center px-6 pt-6 sm:pt-28 pb-16 text-white">
       <Toast ref={toastRef} />
