@@ -8,11 +8,16 @@ from dotenv import load_dotenv
 from fastapi import HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
+from fastapi.concurrency import run_in_threadpool
+
 from models.chatraze_model import ChatrazeConversation, ChatrazeDocument, ChatrazeMessage
 from services.rag_services import (
-    CHROMA_COLLECTION_NAME,
     create_embeddings,
     extract_text_from_pdf_bytes,
+    get_async_openai_client,
+    get_chroma_collection,
+    hybrid_search,
+    read_pdf_upload,
     split_text_into_chunks,
 )
 
@@ -72,6 +77,11 @@ def delete_conversation(db: Session, conv_id: str, user_id: int) -> None:
     conv = get_conversation(db, conv_id, user_id)
     db.delete(conv)
     db.commit()
+    # Remove the conversation's vectors too, otherwise they accumulate forever.
+    try:
+        get_chroma_collection().delete(where={"namespace": f"chatraze_{conv_id}"})
+    except Exception:
+        pass
 
 
 def rename_conversation(db: Session, conv_id: str, user_id: int, title: str) -> ChatrazeConversation:
@@ -114,14 +124,7 @@ def _get_openai_client():
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="OPENAI_API_KEY is missing.",
         )
-    try:
-        from openai import OpenAI
-        return OpenAI(api_key=OPENAI_API_KEY)
-    except ImportError:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="openai package not installed.",
-        )
+    return get_async_openai_client()
 
 
 def _should_compact(messages: list[ChatrazeMessage]) -> bool:
@@ -129,7 +132,7 @@ def _should_compact(messages: list[ChatrazeMessage]) -> bool:
     return total > COMPACT_THRESHOLD_CHARS // 4  # token threshold (chars/4)
 
 
-def _compact_conversation(db: Session, conv: ChatrazeConversation, messages: list[ChatrazeMessage]) -> None:
+async def _compact_conversation(db: Session, conv: ChatrazeConversation, messages: list[ChatrazeMessage]) -> None:
     if len(messages) <= COMPACT_KEEP_RECENT:
         return
 
@@ -144,7 +147,7 @@ def _compact_conversation(db: Session, conv: ChatrazeConversation, messages: lis
 
     client = _get_openai_client()
     try:
-        resp = client.chat.completions.create(
+        resp = await client.chat.completions.create(
             model=OPENAI_MODEL,
             messages=[
                 {
@@ -182,19 +185,23 @@ def _compact_conversation(db: Session, conv: ChatrazeConversation, messages: lis
 
 # ── RAG helpers ──────────────────────────────────────────────────────────────
 
-def _get_chroma_collection():
-    try:
-        import chromadb
-        from pathlib import Path
-        chroma_dir = Path(__file__).resolve().parent / "chroma_db"
-        chroma_dir.mkdir(exist_ok=True)
-        client = chromadb.PersistentClient(path=str(chroma_dir))
-        return client.get_or_create_collection(name=CHROMA_COLLECTION_NAME)
-    except ImportError:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="chromadb not installed.",
-        )
+def _index_document_sync(conv_id: str, filename: str, file_bytes: bytes) -> None:
+    """Blocking: extract, embed and store a PDF under this conversation's namespace."""
+    text = extract_text_from_pdf_bytes(file_bytes)
+    chunks = split_text_into_chunks(text)
+    embeddings = create_embeddings(chunks)
+
+    namespace = f"chatraze_{conv_id}"
+    collection = get_chroma_collection()
+    collection.delete(where={"namespace": namespace})
+
+    doc_id = str(uuid.uuid4())
+    collection.add(
+        ids=[f"{doc_id}-{i}" for i in range(len(chunks))],
+        documents=chunks,
+        embeddings=embeddings,
+        metadatas=[{"namespace": namespace, "source": filename} for _ in chunks],
+    )
 
 
 async def save_conversation_document(
@@ -204,55 +211,38 @@ async def save_conversation_document(
     file: UploadFile,
 ) -> dict:
     conv = get_conversation(db, conv_id, user_id)
+    file_bytes, filename = await read_pdf_upload(file)
 
-    if not file.filename or not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Only PDF uploads are supported.")
-
-    file_bytes = await file.read()
-    text = extract_text_from_pdf_bytes(file_bytes)
-    chunks = split_text_into_chunks(text)
-    embeddings = create_embeddings(chunks)
-
-    namespace = f"chatraze_{conv_id}"
-    collection = _get_chroma_collection()
-
-    collection.delete(where={"namespace": namespace})
-
-    doc_id = str(uuid.uuid4())
-    collection.add(
-        ids=[f"{doc_id}-{i}" for i in range(len(chunks))],
-        documents=chunks,
-        embeddings=embeddings,
-        metadatas=[{"namespace": namespace, "filename": file.filename} for _ in chunks],
-    )
+    await run_in_threadpool(_index_document_sync, conv_id, filename, file_bytes)
 
     db.query(ChatrazeDocument).filter(ChatrazeDocument.conversation_id == conv_id).delete()
-    doc = ChatrazeDocument(
-        conversation_id=conv.id,
-        filename=file.filename,
-        chroma_namespace=namespace,
+    db.add(
+        ChatrazeDocument(
+            conversation_id=conv.id,
+            filename=filename,
+            chroma_namespace=f"chatraze_{conv_id}",
+        )
     )
-    db.add(doc)
     db.commit()
 
-    return {"filename": file.filename}
+    return {"filename": filename}
 
 
 def _retrieve_rag_context(conv_id: str, question: str) -> str:
+    """Blocking hybrid (vector + BM25) retrieval over this conversation's document."""
     try:
-        collection = _get_chroma_collection()
-        namespace = f"chatraze_{conv_id}"
+        collection = get_chroma_collection()
         question_embedding = create_embeddings([question])[0]
-        result = collection.query(
-            query_embeddings=[question_embedding],
-            n_results=4,
-            where={"namespace": namespace},
-            include=["documents"],
+        sources = hybrid_search(
+            collection,
+            where={"namespace": f"chatraze_{conv_id}"},
+            question=question,
+            question_embedding=question_embedding,
+            top_k=4,
         )
-        docs = result.get("documents", [[]])[0]
-        if not docs:
-            return ""
-        return "\n\n".join(f"[Document excerpt {i+1}]: {d}" for i, d in enumerate(docs))
+        return "\n\n".join(
+            f"[Document excerpt {i + 1}]: {s['text']}" for i, s in enumerate(sources)
+        )
     except Exception:
         return ""
 
@@ -278,7 +268,7 @@ async def stream_chat(
     # RAG context injection if conversation has a document
     rag_context = ""
     if conv.documents:
-        rag_context = _retrieve_rag_context(str(conv.id), user_message)
+        rag_context = await run_in_threadpool(_retrieve_rag_context, str(conv.id), user_message)
 
     system_prompt = (
         "You are Chatraze, a helpful AI assistant. "
@@ -301,12 +291,13 @@ async def stream_chat(
     stream_error: str | None = None
 
     try:
-        with client.chat.completions.create(
+        stream = await client.chat.completions.create(
             model=OPENAI_MODEL,
             messages=openai_messages,
             stream=True,
-        ) as stream:
-            for chunk in stream:
+        )
+        async with stream:
+            async for chunk in stream:
                 delta = chunk.choices[0].delta.content if chunk.choices else None
                 if delta:
                     full_response += delta
@@ -340,7 +331,7 @@ async def stream_chat(
         .all()
     )
     if _should_compact(all_messages):
-        _compact_conversation(db, conv, all_messages)
+        await _compact_conversation(db, conv, all_messages)
         yield f"data: {json.dumps({'type': 'compacted'})}\n\n"
 
     yield f"data: {json.dumps({'type': 'done', 'title': conv.title, 'is_compacted': conv.is_compacted})}\n\n"

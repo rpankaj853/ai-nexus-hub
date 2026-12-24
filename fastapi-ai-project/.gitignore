@@ -50,3 +50,4 @@ chroma_db/
 *.pkl
 *.parquet
 *.sql
+!migrations/*.sql

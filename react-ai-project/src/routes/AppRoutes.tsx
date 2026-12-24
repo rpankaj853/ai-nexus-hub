@@ -1,23 +1,25 @@
-import type { ReactElement } from "react";
+import { lazy, Suspense, type ReactElement } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import LoginPage from "@/pages/LoginPage";
-import SignupPage from "@/pages/SignupPage";
-import HomePage from "@/pages/HomePage";
-import AboutPage from "@/pages/AboutPage";
-import QueryNestPage from "@/pages/QueryNestPage";
-import UpgradePage from "@/pages/UpgradePage";
-import SettingsPage from "@/pages/SettingsPage";
-import NotFoundPage from "@/pages/NotFoundPage";
-import TermsPage from "@/pages/TermsPage";
-import PrivacyPage from "@/pages/PrivacyPage";
-import ProductsPage from "@/pages/ProductsPage";
-import ChatrazePage from "@/pages/ChatrazePage";
-import VerifyEmailPage from "@/pages/VerifyEmailPage";
-import PublicLayout from "@/components/common/PublicLayout";
-import ChatrazeLayout from "@/components/common/ChatrazeLayout";
-import QueryNestLayout from "@/components/common/QueryNestLayout";
 import { TOKEN_KEYS } from "@/common/apiService";
 import { ROUTES } from "@/routes/routes";
+
+// Each page/layout is its own chunk, so the landing page does not download three.js, PrimeReact, etc.
+const LoginPage = lazy(() => import("@/pages/LoginPage"));
+const SignupPage = lazy(() => import("@/pages/SignupPage"));
+const HomePage = lazy(() => import("@/pages/HomePage"));
+const AboutPage = lazy(() => import("@/pages/AboutPage"));
+const QueryNestPage = lazy(() => import("@/pages/QueryNestPage"));
+const UpgradePage = lazy(() => import("@/pages/UpgradePage"));
+const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
+const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
+const TermsPage = lazy(() => import("@/pages/TermsPage"));
+const PrivacyPage = lazy(() => import("@/pages/PrivacyPage"));
+const ProductsPage = lazy(() => import("@/pages/ProductsPage"));
+const ChatrazePage = lazy(() => import("@/pages/ChatrazePage"));
+const VerifyEmailPage = lazy(() => import("@/pages/VerifyEmailPage"));
+const PublicLayout = lazy(() => import("@/components/common/PublicLayout"));
+const ChatrazeLayout = lazy(() => import("@/components/common/ChatrazeLayout"));
+const QueryNestLayout = lazy(() => import("@/components/common/QueryNestLayout"));
 
 type RouteGuardProps = {
   children: ReactElement;
@@ -39,6 +41,7 @@ export function PrivateRoute({ children }: RouteGuardProps) {
 
 function AppRoutes() {
   return (
+    <Suspense fallback={<div className="min-h-screen bg-black" />}>
     <Routes>
       <Route path="/" element={<Navigate to={ROUTES.home} replace />} />
       <Route element={<PublicLayout />}>
@@ -117,6 +120,7 @@ function AppRoutes() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }
 

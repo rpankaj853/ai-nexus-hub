@@ -3,7 +3,7 @@ import hashlib
 import hmac
 import json
 import os
-import random
+import secrets
 import string
 from datetime import date, datetime, timedelta, timezone
 
@@ -209,7 +209,7 @@ OTP_EXPIRE_MINUTES = 10
 
 
 def generate_otp() -> str:
-    return "".join(random.choices(string.digits, k=6))
+    return "".join(secrets.choice(string.digits) for _ in range(6))
 
 
 def send_verification_otp(db: Session, user: User) -> None:

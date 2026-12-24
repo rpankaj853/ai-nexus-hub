@@ -65,8 +65,12 @@ def verify_and_upgrade(
     payment_id: str,
     order_id: str,
     signature: str,
-    plan: str,
-) -> None:
+) -> str:
+    """Verify the payment signature, then upgrade to the plan stored on the Razorpay order.
+
+    The plan is read from the server-side order (created in create_order), never from the
+    client, so a buyer cannot pay for Premium and claim Elite.
+    """
     if not RAZORPAY_KEY_SECRET:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -86,6 +90,15 @@ def verify_and_upgrade(
             detail="Invalid payment signature. Payment could not be verified.",
         )
 
+    order = _get_client().order.fetch(order_id)
+    notes = order.get("notes") or {}
+    plan = notes.get("plan")
+    if notes.get("user_id") != str(user.id) or plan not in PLAN_AMOUNTS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This payment does not belong to your account.",
+        )
+
     db_user = db.query(User).filter(User.id == user.id).first()
     if db_user:
         db_user.plan = plan
@@ -93,3 +106,4 @@ def verify_and_upgrade(
         db_user.warning_email_sent = False
         db_user.expiry_email_sent = False
         db.commit()
+    return plan

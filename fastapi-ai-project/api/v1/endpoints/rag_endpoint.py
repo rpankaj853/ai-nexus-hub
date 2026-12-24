@@ -2,6 +2,7 @@ from enum import Enum
 from typing import Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
@@ -9,7 +10,7 @@ from api.v1.endpoints.user_endpoint import get_current_user
 from database import SessionLocal
 from models.user_model import PLAN_LIMITS
 from services.auth_services import check_and_increment_usage
-from services.rag_services import run_rag_pipeline_stream
+from services.rag_services import read_pdf_upload, run_rag_pipeline_stream, validate_public_url
 
 router = APIRouter()
 
@@ -60,6 +61,13 @@ async def ask_rag_api(
             detail="Do not upload a file when source_type is 'url'.",
         )
 
+    # Validate the input first so bad uploads/URLs fail fast and don't spend a query.
+    file_bytes = filename = None
+    if source_type == RagSourceType.pdf:
+        file_bytes, filename = await read_pdf_upload(file)
+    else:
+        url = await run_in_threadpool(validate_public_url, url)
+
     if not check_and_increment_usage(db, current_user):
         limit = PLAN_LIMITS.get(current_user.plan, 0)
         raise HTTPException(
@@ -74,7 +82,8 @@ async def ask_rag_api(
         run_rag_pipeline_stream(
             owner_id=current_user.id,
             question=question,
-            file=file,
+            file_bytes=file_bytes,
+            filename=filename,
             url=url,
         ),
         media_type="text/event-stream",

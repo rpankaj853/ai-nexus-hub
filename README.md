@@ -15,7 +15,8 @@ Ask questions from any PDF or webpage and receive streamed, cited answers.
 - Embedded with HuggingFace sentence-transformers (`all-MiniLM-L6-v2`)
 - Chunks stored in ChromaDB for semantic retrieval (RAG pipeline)
 - Answers streamed token-by-token via SSE using OpenAI
-- Page-level source citations included in every response
+- Source excerpts shown with every answer; each document is indexed once and reused for follow-up questions
+- Hybrid retrieval: semantic vectors + BM25 keywords, fused with reciprocal rank fusion
 
 ### Chatraze — Persistent AI Chat
 A ChatGPT-style persistent chat with memory, document support, and auto-compaction.
@@ -46,7 +47,7 @@ Browser (React 19 + Vite)
             ├── /api/v1/users      — Auth (register, login, logout, refresh, /me)
             ├── /api/v1/rag        — QueryNest RAG pipeline
             ├── /api/v1/chatraze   — Chatraze conversations + chat
-            └── /api/v1/billing    — Stripe payment & plan management
+            └── /api/v1/billing    — Razorpay payment & plan management
                     │
                     ├── PostgreSQL 16   — users, conversations, messages, billing
                     ├── ChromaDB        — vector store for document embeddings
@@ -67,7 +68,7 @@ frontend  → React/nginx on port 80 (proxies /api/ → backend)
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, React Router v6 |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, React Router v7 |
 | UI components | PrimeReact, ReactMarkdown, GSAP (CardSwap / TextType animations) |
 | Backend | FastAPI, SQLAlchemy 2, Uvicorn, Python 3.11 |
 | Auth | Custom JWT (HS256, access + refresh tokens, blacklist table) |
@@ -75,7 +76,8 @@ frontend  → React/nginx on port 80 (proxies /api/ → backend)
 | Embeddings | HuggingFace `sentence-transformers/all-MiniLM-L6-v2` |
 | Vector store | ChromaDB (persistent, local) |
 | Database | PostgreSQL 16 |
-| Payments | Stripe (Checkout Sessions, Webhooks) |
+| Payments | Razorpay (orders + signature verification) |
+| Email / jobs | Resend (OTP + plan emails), APScheduler (plan expiry, token cleanup) |
 | Deployment | Railway (backend + frontend + DB as separate services) |
 | Domain | prnexus.site (Spaceship → Railway custom domain) |
 
@@ -135,9 +137,10 @@ This mirrors Claude's compaction behaviour — seamless and transparent.
 ## Authentication Flow
 
 ```
-POST /api/v1/users/register  →  creates user (bcrypt hashed password)
+POST /api/v1/users/signup    →  creates user (bcrypt hashed password), emails a 6-digit OTP
+POST /api/v1/users/verify-otp →  verifies the email
 POST /api/v1/users/login     →  returns access_token (30 min) + refresh_token (7 days)
-POST /api/v1/users/refresh   →  returns new access_token
+POST /api/v1/users/refresh-token →  returns new access_token
 POST /api/v1/users/logout    →  blacklists access_token
 GET  /api/v1/users/me        →  returns user profile + plan
 ```
@@ -155,7 +158,7 @@ Migrations run automatically on startup from `fastapi-ai-project/migrations/*.sq
 | `001_add_signup_user_fields.sql` | User table (username, email, password_hash, names) |
 | `002_add_plan_and_usage_fields.sql` | Plan, daily_query_count, last_query_date |
 | `003_add_token_blacklist.sql` | JWT blacklist table |
-| `004_add_stripe_customer_id.sql` | Stripe customer ID on user |
+| `004_add_stripe_customer_id.sql` | Legacy Stripe customer ID column |
 | `005_chatraze_tables.sql` | chatraze_conversations, chatraze_messages, chatraze_documents |
 
 ---
@@ -212,11 +215,11 @@ docker compose up --build
 | `OPENAI_MODEL` | Default: `gpt-4o-mini` |
 | `HUGGINGFACE_EMBEDDING_MODEL` | Default: `sentence-transformers/all-MiniLM-L6-v2` |
 | `HUGGINGFACEHUB_API_TOKEN` | HuggingFace token (optional for public models) |
-| `STRIPE_SECRET_KEY` | Stripe secret key |
-| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret |
-| `STRIPE_PREMIUM_PRICE_ID` | Stripe price ID for Premium plan |
-| `STRIPE_ELITE_PRICE_ID` | Stripe price ID for Elite plan |
-| `FRONTEND_URL` | Used for Stripe success/cancel redirect URLs |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Razorpay credentials |
+| `RAZORPAY_PREMIUM_AMOUNT` / `RAZORPAY_ELITE_AMOUNT` | Plan prices in paise |
+| `RESEND_API_KEY` / `FROM_EMAIL` | Transactional email |
+| `CHROMA_DB_DIR` | Vector store path. On Railway, mount a Volume and point this at it, or vectors are lost on redeploy |
+| `MAX_UPLOAD_MB` | PDF upload limit (default 10, keep in sync with `client_max_body_size` in nginx.conf) |
 
 ### Frontend (`.env`)
 
@@ -247,7 +250,9 @@ ai_nexus/
 │   │   ├── auth_services.py           # JWT, password hashing, usage limits
 │   │   ├── rag_services.py            # PDF/URL extraction, embeddings, ChromaDB, streaming
 │   │   ├── chatraze_services.py       # Chat, RAG injection, auto-compact
-│   │   └── payment_services.py        # Stripe sessions + webhooks
+│   │   ├── payment_services.py        # Razorpay orders + verification
+│   │   ├── email_service.py           # Resend emails
+│   │   └── scheduler_service.py       # Plan expiry + token cleanup jobs
 │   └── api/v1/endpoints/
 │       ├── user_endpoint.py
 │       ├── rag_endpoint.py

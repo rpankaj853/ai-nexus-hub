@@ -96,12 +96,18 @@ function QueryNestPage() {
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
+      let buffer = "";
 
       outer: while (true) {
         const { done, value } = await reader.read();
         if (done) break;
 
-        for (const line of decoder.decode(value).split("\n")) {
+        // A network read can end mid-line, so keep the unfinished tail for the next read.
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+
+        for (const line of lines) {
           if (!line.startsWith("data: ")) continue;
           try {
             const event = JSON.parse(line.slice(6));
@@ -109,6 +115,8 @@ function QueryNestPage() {
               setSources(event.sources ?? []);
             } else if (event.type === "token") {
               setAnswer((prev) => prev + event.content);
+            } else if (event.type === "error") {
+              showToastError(toastRef, "Error", event.content ?? "Something went wrong.");
             } else if (event.type === "done") {
               break outer;
             }

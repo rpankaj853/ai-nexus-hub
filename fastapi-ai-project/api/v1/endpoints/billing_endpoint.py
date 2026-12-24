@@ -25,7 +25,6 @@ class VerifyRequest(BaseModel):
     razorpay_payment_id: str
     razorpay_order_id: str
     razorpay_signature: str
-    plan: str
 
 
 @router.post("/create-order", status_code=status.HTTP_200_OK)
@@ -55,12 +54,11 @@ def verify_payment_api(
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    verify_and_upgrade(
+    plan = verify_and_upgrade(
         db,
         current_user,
         body.razorpay_payment_id,
         body.razorpay_order_id,
         body.razorpay_signature,
-        body.plan,
     )
-    return {"message": "Payment verified successfully.", "plan": body.plan}
+    return {"message": "Payment verified successfully.", "plan": plan}

@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from database import SessionLocal
+from models.token_blacklist_model import TokenBlacklist
 from models.user_model import User
 from services.email_service import send_plan_expired_email, send_plan_warning_email
 
@@ -62,6 +63,16 @@ def check_plan_expiries():
         db.close()
 
 
+def purge_expired_tokens():
+    """Blacklisted tokens past their expiry are already invalid, so the rows are dead weight."""
+    db = SessionLocal()
+    try:
+        db.query(TokenBlacklist).filter(TokenBlacklist.expires_at < datetime.utcnow()).delete()
+        db.commit()
+    finally:
+        db.close()
+
+
 def start_scheduler():
     scheduler = BackgroundScheduler()
     scheduler.add_job(
@@ -70,6 +81,14 @@ def start_scheduler():
         hour=0,
         minute=0,
         id="plan_expiry_check",
+        replace_existing=True,
+    )
+    scheduler.add_job(
+        purge_expired_tokens,
+        trigger="cron",
+        hour=3,
+        minute=0,
+        id="purge_expired_tokens",
         replace_existing=True,
     )
     scheduler.start()
